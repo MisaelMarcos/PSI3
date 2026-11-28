@@ -33,6 +33,20 @@ Os experimentos serão organizados e desenvolvidos por três grupos distintos. C
 
 A proposta inicial é comparar os nove algoritmos, sem assumir previamente qual será o melhor.
 
+## Status atual dos grupos
+
+| Grupo | Modelos | Status | Arquivo / Saída |
+|---|---|---|---|
+| **Grupo 1 — Modelos tradicionais** | Logistic Regression, Decision Tree, KNN, SVM | Concluído | `train_baselines.py` → `results/metrics/resumo_grupo1_tradicionais.csv` |
+| **Grupo 2 — Ensembles de árvores** | Random Forest, Extra Trees | Concluído | `train_ensembles.py` → `results/metrics/resumo_grupo2_ensembles.csv` |
+| **Grupo 3 — Gradient Boosting** | XGBoost, LightGBM, CatBoost | Em andamento | `Notebooks/LightGBM.ipynb` já existe; falta criar `train_boosting.py` e gerar `results/metrics/resumo_grupo3_boosting.csv` |
+
+### Como integrar o Grupo 3 à comparação final
+
+1. Reutilizar `preprocessing.carregar_dados()` e `evaluation.avaliar_modelo()` dentro de `ml/classification/train_boosting.py` (seguindo o mesmo padrão de `train_baselines.py` e `train_ensembles.py`).
+2. Salvar o resumo com `salvar_resumo(linhas, "grupo3_boosting")`.
+3. Rodar `python ml/classification/comparison.py` na raiz do repositório para atualizar automaticamente `results/metrics/comparativo_modelos.csv`, `results/figures/comparativo_modelos.png` e `results/relatorio_comparacao.md` com todos os grupos.
+
 ## Estrutura proposta
 
 ```text
