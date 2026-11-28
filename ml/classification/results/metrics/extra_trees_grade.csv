@@ -1,0 +1,9 @@
+parametros,tempo_fit_s,f1_macro_validacao,recall_forte_validacao
+"{""max_depth"": 8, ""min_samples_leaf"": 10}",0.404285,0.372494,0.519231
+"{""max_depth"": 8, ""min_samples_leaf"": 20}",0.395440,0.369436,0.567308
+"{""max_depth"": 12, ""min_samples_leaf"": 10}",0.427518,0.383293,0.413462
+"{""max_depth"": 12, ""min_samples_leaf"": 20}",0.441629,0.377204,0.490385
+"{""max_depth"": 16, ""min_samples_leaf"": 10}",0.458688,0.395367,0.384615
+"{""max_depth"": 16, ""min_samples_leaf"": 20}",0.399373,0.381274,0.490385
+"{""max_depth"": null, ""min_samples_leaf"": 10}",0.501489,0.400001,0.394231
+"{""max_depth"": null, ""min_samples_leaf"": 20}",0.419197,0.380990,0.471154
