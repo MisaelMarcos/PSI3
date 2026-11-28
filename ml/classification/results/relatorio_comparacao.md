@@ -1,6 +1,6 @@
 # Comparação dos classificadores — DIA 5
 
-Modelos incluídos: 4 (Grupo 1 — Modelos tradicionais). Quando os outros grupos salvarem `results/metrics/resumo_<grupo>.csv`, rodar `python ml/classification/comparison.py` de novo atualiza esta comparação.
+Modelos incluídos: 6 (Grupo 1 — Modelos tradicionais, Grupo 2 — Ensembles de árvores). Quando os outros grupos salvarem `results/metrics/resumo_<grupo>.csv`, rodar `python ml/classification/comparison.py` de novo atualiza esta comparação.
 
 ## Como foi feito
 
@@ -15,25 +15,26 @@ Modelos incluídos: 4 (Grupo 1 — Modelos tradicionais). Quando os outros grupo
 
 | # | Modelo | Grupo | F1 macro treino | F1 macro validação | F1 macro teste | F1 ponderado teste | Accuracy teste | Recall Forte validação | Recall Forte teste | Precision Forte teste | Tempo de treino | Tempo de predição (teste) | Overfitting (gap) | Candidato |
 |---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| 1 | SVM | Grupo 1 — Modelos tradicionais | 0,494 | 0,362 | 0,347 | 0,594 | 0,537 | 0,327 | 0,177 | 0,048 | 14,8 s | 6,94 s | sim (0,132) | melhor F1 macro (validação) |
-| 2 | KNN | Grupo 1 — Modelos tradicionais | 1,000 | 0,350 | 0,382 | 0,678 | 0,706 | 0,087 | 0,106 | 0,231 | 0,0 s | 0,14 s | sim (0,650) | — |
-| 3 | Logistic Regression | Grupo 1 — Modelos tradicionais | 0,373 | 0,341 | 0,307 | 0,546 | 0,479 | 0,615 | 0,766 | 0,089 | 0,4 s | 0,00 s | nao (0,033) | melhor recall Forte (validação) |
-| 4 | Decision Tree | Grupo 1 — Modelos tradicionais | 0,388 | 0,331 | 0,345 | 0,598 | 0,542 | 0,510 | 0,631 | 0,076 | 0,1 s | 0,00 s | moderado (0,057) | — |
+| 1 | Extra Trees | Grupo 2 — Ensembles de árvores | 0,625 | 0,400 | 0,407 | 0,652 | 0,614 | 0,394 | 0,489 | 0,139 | 0,5 s | 0,06 s | sim (0,225) | melhor F1 macro (validação) |
+| 2 | Random Forest | Grupo 2 — Ensembles de árvores | 0,671 | 0,395 | 0,422 | 0,647 | 0,608 | 0,308 | 0,468 | 0,171 | 0,6 s | 0,06 s | sim (0,275) | — |
+| 3 | SVM | Grupo 1 — Modelos tradicionais | 0,494 | 0,362 | 0,347 | 0,594 | 0,537 | 0,327 | 0,177 | 0,048 | 14,8 s | 6,94 s | sim (0,132) | — |
+| 4 | KNN | Grupo 1 — Modelos tradicionais | 1,000 | 0,350 | 0,382 | 0,678 | 0,706 | 0,087 | 0,106 | 0,231 | 0,0 s | 0,14 s | sim (0,650) | — |
+| 5 | Logistic Regression | Grupo 1 — Modelos tradicionais | 0,373 | 0,341 | 0,307 | 0,546 | 0,479 | 0,615 | 0,766 | 0,089 | 0,4 s | 0,00 s | nao (0,033) | — |
+| 6 | Decision Tree | Grupo 1 — Modelos tradicionais | 0,388 | 0,331 | 0,345 | 0,598 | 0,542 | 0,510 | 0,631 | 0,076 | 0,1 s | 0,00 s | moderado (0,057) | — |
 
 ![Comparação](figures/comparativo_modelos.png)
 
 ## Leitura
 
-- **Melhor desempenho geral:** SVM, com F1 macro 0,362 na validação e 0,347 no teste.
+- **Melhor desempenho geral:** Extra Trees, com F1 macro 0,400 na validação e 0,407 no teste.
 - **Chuva mais intensa:** o maior recall da classe Forte na validação é do Logistic Regression (0,615; no teste, 0,766). Para um sistema de alerta, deixar passar chuva forte é o erro mais caro, por isso esse recall pesa na escolha.
 - **Falsos alarmes:** a precisão da classe Forte no teste fica entre 0,048 e 0,231. Ou seja, a maioria dos avisos de chuva forte não se confirma. Recall alto com precisão baixa é o padrão esperado com `class_weight="balanced"` numa classe de ~1,5% dos registros, e deve ser considerado na hora de definir o limiar do alerta.
-- **Generalização:** indícios de overfitting em SVM, KNN, Decision Tree. A comparação validação × teste mostra se o desempenho se mantém num ano que o modelo nunca viu. Ver a coluna "Configuração" abaixo para modelos em que o gap não se aplica (KNN).
+- **Generalização:** indícios de overfitting em Extra Trees, Random Forest, SVM, KNN, Decision Tree. A comparação validação × teste mostra se o desempenho se mantém num ano que o modelo nunca viu. Ver a coluna "Configuração" abaixo para modelos em que o gap não se aplica (KNN).
 - **Custo computacional:** o mais rápido para treinar foi o KNN (0,0 s) e o mais lento o SVM (14,8 s). Tempos medidos numa única máquina; servem para comparar ordem de grandeza.
 
 ## Candidatos ao modelo final
 
-- **SVM** — melhor F1 macro (validação): F1 macro 0,362 na validação e 0,347 no teste; recall Forte 0,327 / 0,177.
-- **Logistic Regression** — melhor recall Forte (validação): F1 macro 0,341 na validação e 0,307 no teste; recall Forte 0,615 / 0,766.
+- **Extra Trees** — melhor F1 macro (validação): F1 macro 0,400 na validação e 0,407 no teste; recall Forte 0,394 / 0,489.
 
 A decisão final sai depois que os Grupos 2 e 3 adicionarem os resultados de ensembles e boosting.
 
@@ -41,6 +42,8 @@ A decisão final sai depois que os Grupos 2 e 3 adicionarem os resultados de ens
 
 | Modelo | Hiperparâmetros escolhidos | Configuração |
 |---|---|---|
+| Extra Trees | `max_depth=None, min_samples_leaf=10` | Sem escalonamento (cortes aleatorios); n_estimators=300, class_weight='balanced'. |
+| Random Forest | `max_depth=16, min_samples_leaf=10` | Sem escalonamento (ensemble de arvores); n_estimators=300, class_weight='balanced'. |
 | SVM | `C=0.3` | Kernel RBF; StandardScaler + class_weight='balanced'. |
 | KNN | `n_neighbors=5` | StandardScaler; KNN nao aceita class_weight (sem compensacao do desbalanceamento). Com weights='distance' cada ponto de treino e vizinho de si mesmo, entao o F1 de treino e sempre 1 e o gap treino-validacao nao indica overfitting real. |
 | Logistic Regression | `C=0.01` | Baseline linear; StandardScaler + class_weight='balanced'. |
