@@ -1,0 +1,10 @@
+modelo,estrategia,f1_macro_validacao,recall_moderada_validacao,recall_forte_validacao,precision_forte_validacao
+XGBoost,sem balanceamento,0.362800,0.100985,0.067308,0.333333
+XGBoost,pesos de classe,0.401581,0.302956,0.153846,0.177778
+XGBoost,SMOTE (so treino),0.362893,0.157635,0.115385,0.173913
+CatBoost,sem balanceamento,0.365700,0.091133,0.057692,0.545455
+CatBoost,pesos de classe,0.393757,0.371921,0.259615,0.116883
+CatBoost,SMOTE (so treino),0.389369,0.226601,0.173077,0.120805
+LightGBM,sem balanceamento,0.362024,0.110837,0.048077,0.294118
+LightGBM,pesos de classe,0.408389,0.312808,0.144231,0.178571
+LightGBM,SMOTE (so treino),0.379459,0.165025,0.144231,0.227273
