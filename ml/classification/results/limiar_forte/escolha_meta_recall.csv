@@ -1,0 +1,9 @@
+alerta,modelo,meta_recall_validacao,limiar,recall_teste,precision_teste,alarmes_falsos_por_semana_teste,avisos_falsos_por_semana_teste,eventos_perdidos_teste,eventos_teste
+Forte (>= 10 mm em 3h),Logistic Regression,0.500000,0.370000,0.702128,0.094376,21.463152,5.738569,42,141
+Forte (>= 10 mm em 3h),Logistic Regression,0.600000,0.330000,0.744681,0.078475,27.856912,6.710059,36,141
+Forte (>= 10 mm em 3h),Logistic Regression,0.700000,0.280000,0.815603,0.064898,37.436256,7.184508,26,141
+Forte (>= 10 mm em 3h),Logistic Regression,0.800000,0.200000,0.921986,0.047953,58.311996,8.924153,11,141
+"Moderada ou Forte (>= 2,5 mm em 3h)",Logistic Regression,0.500000,0.620000,0.785937,0.245846,34.860678,5.083378,137,640
+"Moderada ou Forte (>= 2,5 mm em 3h)",Logistic Regression,0.600000,0.560000,0.829688,0.208317,45.592254,5.625605,109,640
+"Moderada ou Forte (>= 2,5 mm em 3h)",Logistic Regression,0.700000,0.490000,0.868750,0.179471,57.430877,5.625605,84,640
+"Moderada ou Forte (>= 2,5 mm em 3h)",Logistic Regression,0.800000,0.390000,0.939063,0.159121,71.754707,6.303389,39,640
