@@ -1,38 +1,104 @@
-# PISI3 - BSI - UFRPE
+# 🌧️ Previsão de chuva em Recife
 
-por: Gabriel Alves (<gabriel.alves@ufrpe.br>)
+Projeto Interdisciplinar para Sistemas de Informação 3 (PISI3) — BSI/UFRPE.
 
-Este projeto é utilizado para as aulas da disciplina de Projeto Interdisciplinar para Sistemas de Informação 3 (PISI3), do 3° período do curso de Bacharelado em Sistemas de Informação (BSI) da Sede, da Universidade Federal Rural de Pernambuco (UFRPE).
+Usamos 4 anos de dados horários da estação meteorológica do INMET em Recife para **encontrar os padrões de clima da cidade** e **prever a chuva das próximas 3 horas**, com um alerta pensado para quem precisa decidir se sai de casa.
 
-## Instalação
+## 🎯 Pergunta do projeto
 
-* Instale o VSCode.
-* Efetue o clone do projeto: `CTRL+SHIFT+P > Git:Clone > Clone from GitHub > https://github.com/gaaj-ufrpe/pisi3-bsi-ufrpe`
-* Instale o python.
-* Acesse a aba "Terminal" disponível na parte inferior do VSCode.
-* Execute a linha abaixo para criar um ambiente virtual do python para o projeto. Observe que a pasta `venv` está no `.gitignore`.
-    `python -m venv venv`
-* Atualize o pip:
-    `python -m pip install --upgrade pip`  
-* Instale as libs necessárias para o projeto:
-    `pip install -r requirements.txt --upgrade`
-* Rode o sistema:
-    `streamlit run Home.py`
+> Com o que a estação mede agora (pressão, temperatura, umidade e chuva recente), dá para avisar com 3 horas de antecedência que vem chuva forte?
 
-## Informações Adicionais
+## 📊 Dados
 
-Este projeto tem 3 branches com códigos distintos:
+| | |
+|---|---|
+| Fonte | INMET, estação automática A301 (Recife) |
+| Período | 03/01/2018 a 12/11/2021 |
+| Registros | 33.371 horas |
+| Arquivo | `dados/df_recife_datetime.csv` |
 
-* main: código com várias funcionalidades diferentes: sidebar, pandas, arquivos parquet, ydata-profile, clusterização etc.
-* basics: código inicial com o uso básico do streamlit. Possui uma caixa de texto e exibe uma mensagem ao preenchê-la.
-* theme: código para mostrar como funciona o uso de temas no streamlit.
+As variáveis usadas e o tratamento de cada uma estão em `ml/features.py` e `ml/outputs/auditoria_features.md`.
 
-Repositório: <https://github.com/gaaj-ufrpe/pisi3-bsi-ufrpe>
+## 🔬 O que foi feito
 
-Disponível em: <https://gaaj-pisi3-bsi-ufrpe.streamlit.app>
+| Etapa | O que responde | Onde está |
+|---|---|---|
+| Auditoria e EDA | Como é a chuva em Recife e o que vem antes dela? | `Notebooks/nova_eda_#1.ipynb`, `Notebooks/nova_eda_#2.ipynb` |
+| Engenharia de features | Quais sinais da estação ajudam a prever? (33 features, todas com dados até a hora atual) | `ml/features.py`, `ml/outputs/` |
+| Clusterização | Existem "tipos de clima" que se repetem? | `ml/experimento_kmeans.py`, `ml/experimento_hdbscan_recife.py`, `ml/experimento_meanshift_recife.py`, `Notebooks/dbscan_recife.ipynb`, `reports/` |
+| Definição do alvo | O que exatamente vamos prever e como separar treino e teste? | `ml/experimento_target.py`, `reports/target_classificacao/` |
+| Classificação | Qual dos 9 modelos prevê melhor a chuva? | `ml/classification/` |
+| Modelo final | Qual modelo vai para o app e com qual regra de alerta? | `ml/classification/modelo_final/` |
 
-Classroom: <https://classroom.google.com/c/NjExNTAzOTU4MDQy?cjc=7qgaz7u>
+## 📈 Principais resultados
 
-Acesse: <https://bsi.ufrpe.br>
+**Tipos de clima (clusterização, sem usar a chuva).** O K-Means encontrou 5 regimes, de "fresco e muito úmido" a "muito quente e mais seco". Os dois regimes mais úmidos concentram 90% de toda a chuva da série, e o mais quente e seco só 1%, mesmo sem a chuva ter entrado no agrupamento.
 
-Contato: <gabriel.alves@ufrpe.br>
+| Algoritmo | Grupos | Horas sem grupo (ruído) |
+|---|---:|---:|
+| K-Means (K = 5) | 5 | 0% |
+| DBSCAN | 4 | 10,1% |
+| HDBSCAN | 6 | 5,5% |
+| Mean Shift | 6 | 0% |
+
+**Previsão (classificação).** O alvo é a chuva acumulada nas próximas 3 horas, em 4 classes: sem chuva, fraca, moderada e forte (≥ 10 mm). Treinamos em 2018–2019, ajustamos em 2020 e testamos em 2021, um ano que o modelo nunca viu. Dos 9 modelos testados, os de boosting têm o maior F1 macro, mas com a regra padrão ("a classe mais provável ganha") detectam só 9–14% das chuvas fortes. A solução foi um limiar de decisão escolhido na validação.
+
+**Modelo final: Logistic Regression com dois níveis de alerta**, resultado no teste (2021):
+
+| Alerta | Eventos detectados | Avisos falsos por semana |
+|---|---:|---:|
+| Chuva moderada ou forte (≥ 2,5 mm em 3 h) | 87% | 5,6 |
+| Chuva forte (≥ 10 mm em 3 h) | 82% | 7,2 |
+
+Chuva forte acontece em menos de 2% das horas e a estação mede um único ponto, então o alerta troca precisão por cobertura: é melhor avisar a mais do que deixar passar um temporal. Os detalhes, as limitações e a verificação de vazamento de dados estão em `ml/classification/modelo_final/README.md` e `ml/classification/results/`.
+
+## 🗂️ Estrutura
+
+```text
+dados/                    dados da estação (CSV horário) e bases derivadas
+ml/                       pipeline em Python: leitura, features e experimentos de clusterização
+├── classification/       treino, avaliação e comparação dos 9 classificadores
+│   ├── modelo_final/     modelo congelado (JSON), métricas e features exigidas
+│   ├── prever.py         previsão para a API e o dashboard
+│   └── results/          métricas, matrizes de confusão, limiar e auditoria
+└── outputs/              auditoria das features
+Notebooks/                análises exploratórias e notebooks de clusterização
+reports/                  relatórios e figuras de cada experimento (prontos para o artigo)
+Home.py, pages/           material-base da disciplina (exemplos de Streamlit do professor)
+```
+
+## 🚀 Como executar
+
+```bash
+git clone https://github.com/MisaelMarcos/PSI3
+cd PSI3
+python -m venv venv
+venv\Scripts\activate            # Windows  (Linux/macOS: source venv/bin/activate)
+pip install -r requirements.txt
+```
+
+Cada experimento gera seus resultados de novo com um comando, na raiz do repositório:
+
+```bash
+python ml/experimento_kmeans.py                   # clusterização K-Means
+python ml/experimento_meanshift_recife.py         # Mean Shift
+python ml/classification/train_baselines.py       # modelos da classificação (idem train_ensembles / train_boosting)
+python ml/classification/comparison.py            # tabela comparativa dos 9 modelos
+python ml/classification/modelo_final.py          # modelo final congelado
+python ml/classification/prever.py dados/df_recife_datetime.csv   # previsão para a última hora da base
+```
+
+## 👥 Equipe
+
+| Integrante | GitHub |
+|---|---|
+| Arthur Iarley Nascimento do Carmo | [@1arley](https://github.com/1arley) |
+| Daniel Zacheu | [@daniel-zach](https://github.com/daniel-zach) |
+| Lucas Ferreira Pinto | [@Lucasf-p](https://github.com/Lucasf-p) |
+| Luís Gabriel Araújo do Nascimento | [@luisgabriel-ui](https://github.com/luisgabriel-ui) |
+| Misael Marcos da Costa Gomes | [@MisaelMarcos](https://github.com/MisaelMarcos) |
+| Wanderson Mendonça Correia | [@wanderscn](https://github.com/wanderscn) |
+
+## 📚 Créditos
+
+O repositório partiu do material-base da disciplina, do Prof. Gabriel Alves ([gaaj-ufrpe/pisi3-bsi-ufrpe](https://github.com/gaaj-ufrpe/pisi3-bsi-ufrpe)), de onde vêm o `Home.py`, a pasta `pages/` e os exemplos de Streamlit. Dados meteorológicos: Instituto Nacional de Meteorologia (INMET).
