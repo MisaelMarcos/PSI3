@@ -242,7 +242,9 @@ Para reproduzir a execução na raiz do repositório: `venv/bin/python ml/experi
 
 
 def main() -> None:
-    csv_hash = hashlib.sha256(RAW_CSV.read_bytes()).hexdigest()
+    # Quebras de linha normalizadas: o Git no Windows (autocrlf) troca LF por CRLF e
+    # mudaria o hash sem o conteudo ter mudado.
+    csv_hash = hashlib.sha256(RAW_CSV.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     if csv_hash != EXPECTED_DATASET_SHA256:
         raise ValueError(
             "O CSV de Recife mudou. Revise a escolha de K e as interpretações antes de atualizar EXPECTED_DATASET_SHA256."

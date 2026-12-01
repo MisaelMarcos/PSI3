@@ -74,11 +74,8 @@ def _save_figure(fig: plt.Figure, name: str) -> None:
 
 
 def _sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 16), b""):
-            h.update(chunk)
-    return h.hexdigest()
+    # Quebras de linha normalizadas: o Git no Windows (autocrlf) troca LF por CRLF.
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def _canonical_labels(labels: np.ndarray, base: pd.DataFrame) -> np.ndarray:
