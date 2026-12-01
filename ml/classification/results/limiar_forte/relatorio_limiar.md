@@ -1,4 +1,4 @@
-# Ajuste do limiar de decisão — chuva Forte (DIA 6)
+# Ajuste do limiar de decisão para a chuva forte
 
 ## Por que
 
@@ -75,11 +75,11 @@ Efeito do limiar na regra multiclasse (teste 2021):
 
 ![Alertas no teste](alertas_teste.png)
 
-## Leitura para a equipe
+## Leitura dos resultados
 
-- **90% de precisão não é alcançável com estes dados.** Com 141 horas de chuva Forte em 2021 (~1,9% das horas), nenhum modelo passa de 7% de precisão com recall de 70%. A estação mede pressão, temperatura, umidade e chuva num ponto; ela não "vê" a nuvem chegando, então prever 3 horas à frente tem limite físico.
+- **A precisão do alerta é limitada pelos dados.** Com 141 horas de chuva Forte em 2021 (~1,9% das horas), nenhum modelo passa de 7% de precisão com recall de 70%. A estação mede pressão, temperatura, umidade e chuva num ponto; ela não "vê" a nuvem chegando, então prever 3 horas à frente tem limite físico.
 - **O limiar resolve o problema de "não prever chuva forte".** Com a regra padrão o recall da Forte no teste ia de 9% a 77%; com o limiar, todos passam de 74%. O preço é o F1 macro, que cai em todos os modelos (ver tabela de efeito do limiar), porque o modelo passa a priorizar a chuva forte em vez do equilíbrio entre as 4 classes.
-- **Logistic Regression, Random Forest e Extra Trees ordenam melhor o risco de chuva forte** (PR-AUC 0,22–0,25). Os de boosting ficam bem abaixo nessa classe (0,08–0,12; o chute aleatório vale 0,02), coerente com o overfitting forte que eles mostraram no DIA 5.
+- **Logistic Regression, Random Forest e Extra Trees ordenam melhor o risco de chuva forte** (PR-AUC 0,22–0,25). Os de boosting ficam bem abaixo nessa classe (0,08–0,12; o chute aleatório vale 0,02), coerente com o overfitting forte que eles mostram na comparação dos classificadores.
 - **O custo é real:** mesmo contando por aviso, a meta de 70% gera 7,2 avisos falsos de chuva Forte por semana. A tabela de metas mostra quanto cai se a equipe aceitar cobrir menos eventos.
 - **Referência simples:** a persistência ("choveu forte nas últimas 3h") detecta 30% das chuvas fortes do teste com 30% de precisão e 0,5 avisos falsos por semana. Os modelos com limiar detectam muito mais eventos, ao custo de mais avisos.
 - **Para o app:** faz sentido mostrar dois níveis de aviso — "risco de chuva moderada/forte" (mais confiável) e "risco de chuva forte" (mais sensível) — em vez de prometer acerto alto em uma classe só.

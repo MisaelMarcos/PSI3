@@ -244,7 +244,7 @@ def _relatorio(df: pd.DataFrame, recomendados: dict, horas_teste: int, trocas: p
     prevalencia_teste = df.loc[df["alerta"] == forte, "eventos_teste"].iloc[0] / horas_teste
     prev_forte = df.loc[df["alerta"] == forte, "eventos_teste"].iloc[0]
 
-    return f"""# Ajuste do limiar de decisão — chuva Forte (DIA 6)
+    return f"""# Ajuste do limiar de decisão para a chuva forte
 
 ## Por que
 
@@ -295,11 +295,11 @@ Efeito do limiar na regra multiclasse (teste 2021):
 
 ![Alertas no teste](alertas_teste.png)
 
-## Leitura para a equipe
+## Leitura dos resultados
 
-- **90% de precisão não é alcançável com estes dados.** Com {int(prev_forte)} horas de chuva Forte em 2021 (~{_n(prev_forte / horas_teste * 100, 1)}% das horas), nenhum modelo passa de {_n(d_f['precision_teste'].max() * 100, 0)}% de precisão com recall de {META_RECALL:.0%}. A estação mede pressão, temperatura, umidade e chuva num ponto; ela não "vê" a nuvem chegando, então prever 3 horas à frente tem limite físico.
+- **A precisão do alerta é limitada pelos dados.** Com {int(prev_forte)} horas de chuva Forte em 2021 (~{_n(prev_forte / horas_teste * 100, 1)}% das horas), nenhum modelo passa de {_n(d_f['precision_teste'].max() * 100, 0)}% de precisão com recall de {META_RECALL:.0%}. A estação mede pressão, temperatura, umidade e chuva num ponto; ela não "vê" a nuvem chegando, então prever 3 horas à frente tem limite físico.
 - **O limiar resolve o problema de "não prever chuva forte".** Com a regra padrão o recall da Forte no teste ia de {_n(d_f['recall_teste_regra_padrao'].min() * 100, 0)}% a {_n(d_f['recall_teste_regra_padrao'].max() * 100, 0)}%; com o limiar, todos passam de {_n(d_f['recall_teste'].min() * 100, 0)}%. O preço é o F1 macro, que cai em todos os modelos (ver tabela de efeito do limiar), porque o modelo passa a priorizar a chuva forte em vez do equilíbrio entre as 4 classes.
-- **Logistic Regression, Random Forest e Extra Trees ordenam melhor o risco de chuva forte** (PR-AUC 0,22–0,25). Os de boosting ficam bem abaixo nessa classe (0,08–0,12; o chute aleatório vale {_n(prevalencia_teste, 2)}), coerente com o overfitting forte que eles mostraram no DIA 5.
+- **Logistic Regression, Random Forest e Extra Trees ordenam melhor o risco de chuva forte** (PR-AUC 0,22–0,25). Os de boosting ficam bem abaixo nessa classe (0,08–0,12; o chute aleatório vale {_n(prevalencia_teste, 2)}), coerente com o overfitting forte que eles mostram na comparação dos classificadores.
 - **O custo é real:** mesmo contando por aviso, a meta de {META_RECALL:.0%} gera {_n(rf['avisos_falsos_por_semana_teste'], 1)} avisos falsos de chuva Forte por semana. A tabela de metas mostra quanto cai se a equipe aceitar cobrir menos eventos.
 - **Referência simples:** a persistência ("choveu forte nas últimas 3h") detecta {_n(persist['recall_teste'] * 100, 0)}% das chuvas fortes do teste com {_n(persist['precision_teste'] * 100, 0)}% de precisão e {_n(persist['avisos_falsos_por_semana_teste'], 1)} avisos falsos por semana. Os modelos com limiar detectam muito mais eventos, ao custo de mais avisos.
 - **Para o app:** faz sentido mostrar dois níveis de aviso — "risco de chuva moderada/forte" (mais confiável) e "risco de chuva forte" (mais sensível) — em vez de prometer acerto alto em uma classe só.

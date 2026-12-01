@@ -104,9 +104,9 @@ def main() -> None:
 
 def _relatorio(df: pd.DataFrame) -> str:
     tabela = "\n".join(f"| {r.verificacao} | **{r.resultado}** | {r.detalhe} |" for r in df.itertuples())
-    return f"""# Auditoria de leakage e revisão da pipeline — DIA 6
+    return f"""# Auditoria de vazamento de dados e revisão da pipeline
 
-Gerado por `python ml/classification/auditoria_pipeline.py`. Todas as verificações abaixo são executadas pelo script; se alguma falhar, ele termina com erro.
+Todas as verificações abaixo são executadas por `ml/classification/auditoria_pipeline.py`; se alguma falhar, a execução é interrompida com erro.
 
 ## Verificações de leakage
 

@@ -12,7 +12,7 @@ Os limiares foram escolhidos na validação (2020) para detectar pelo menos 70% 
 
 ## Por que este modelo
 
-Entre os 9 classificadores do DIA 5, a Logistic Regression é a que melhor ordena o risco de chuva forte (maior PR-AUC da classe Forte) e, com o limiar, gera menos avisos falsos para a mesma cobertura. Os modelos de boosting têm F1 macro um pouco maior, mas detectam pouca chuva forte e mostram overfitting forte. Para um sistema de alerta, deixar passar chuva forte é o erro mais caro. Bônus: é um modelo pequeno e explicável (os coeficientes estão em `features_do_modelo.md`).
+Entre os 9 classificadores comparados (`../results/relatorio_comparacao.md`), a Logistic Regression é a que melhor ordena o risco de chuva forte (maior PR-AUC da classe Forte) e, com o limiar, gera menos avisos falsos para a mesma cobertura. Os modelos de boosting têm F1 macro um pouco maior, mas detectam pouca chuva forte e mostram overfitting forte. Para um sistema de alerta, deixar passar chuva forte é o erro mais caro. Bônus: é um modelo pequeno e explicável (os coeficientes estão em `features_do_modelo.md`).
 
 ## Métricas consolidadas
 
@@ -40,7 +40,7 @@ O treino e a validação têm desempenho parecido (sem overfitting relevante); o
 - Base de dados: `dados/df_recife_datetime.csv` (sha256 `c5eb0aa028e8ff56…`).
 - Gerado com scikit-learn 1.9.1, mas o JSON não depende da versão: `prever.py` refaz a conta e o script confere que as probabilidades são idênticas às do scikit-learn nas três partições.
 
-## Como usar (API do DIA 7)
+## Como usar (API e dashboard)
 
 ```python
 import sys; sys.path.insert(0, "ml/classification")

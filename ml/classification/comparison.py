@@ -104,9 +104,9 @@ def relatorio(df: pd.DataFrame) -> str:
                            f"{_n(r.f1_macro_teste)} no teste; recall Forte {_n(r.recall_forte_validacao)} / {_n(r.recall_forte_teste)}."
                            for r in candidatos.itertuples())
 
-    return f"""# Comparação dos classificadores — DIA 5
+    return f"""# Comparação dos classificadores
 
-Modelos incluídos: {len(df)} ({grupos}). Quando os outros grupos salvarem `results/metrics/resumo_<grupo>.csv`, rodar `python ml/classification/comparison.py` de novo atualiza esta comparação.
+Modelos incluídos: {len(df)} ({grupos}). Novos modelos entram na comparação ao salvar `results/metrics/resumo_<grupo>.csv` e executar `python ml/classification/comparison.py`.
 
 ## Como foi feito
 
@@ -137,7 +137,7 @@ Modelos incluídos: {len(df)} ({grupos}). Quando os outros grupos salvarem `resu
 
 {lista_cand}
 
-A decisão final sai depois que os Grupos 2 e 3 adicionarem os resultados de ensembles e boosting.
+A escolha final, com o limiar de decisão, está em `limiar_forte/relatorio_limiar.md` e `../modelo_final/README.md`.
 
 ## Parâmetros registrados
 

@@ -270,7 +270,7 @@ def _relatorio(
     teste_forte = int(por_split.set_index("particao").loc["teste", "Forte"])
     acuracia_trivial = float(g.loc[0, "participacao_pct"])
 
-    return f"""# DIA 2 — Definição de target e estratégia de classificação (Recife, INMET A301)
+    return f"""# Definição do alvo e estratégia de classificação (Recife, INMET A301)
 
 ## 1. Definição do target
 
@@ -326,7 +326,7 @@ Os percentis foram calculados sobre a série completa só para justificar os cor
 
 - A classe majoritária (Sem chuva) tem {_number(g.loc[0, 'participacao_pct'])}% dos registros, e a minoritária (Forte) tem {_number(g.loc[3, 'participacao_pct'])}%, uma razão de **{_number(g.loc[3, 'razao_vs_majoritaria'], 1)}:1**.
 - Um modelo que sempre responde "Sem chuva" alcançaria **{_number(acuracia_trivial, 1)}% de acurácia** sem prever nenhum evento. Por isso a acurácia **não** será usada como métrica principal, como recomendam as notas do professor.
-- **Métricas adotadas para os DIAS 5 e 6:** F1-macro como métrica de seleção; precisão, recall e F1 por classe, com foco no **recall da classe Forte**; matriz de confusão; PR-AUC da classe Forte. Uma diferença muito grande entre precisão e recall será tratada como sinal de vazamento.
+- **Métricas adotadas no treino e na escolha dos modelos:** F1-macro como métrica de seleção; precisão, recall e F1 por classe, com foco no **recall da classe Forte**; matriz de confusão; PR-AUC da classe Forte. Uma diferença muito grande entre precisão e recall será tratada como sinal de vazamento.
 - **Tratamento previsto:** `class_weight="balanced"` como primeira opção e, como alternativa, SMOTE. Todas as features são numéricas, então SMOTE se aplica (SMOTENC só seria necessário com variáveis categóricas). O reamostrador é ajustado **somente no treino** e dentro do pipeline, nunca na validação ou no teste.
 - A prevalência das classes muda entre os anos e ao longo dos meses (figura de sazonalidade, com concentração entre abril e julho). A partição por ano civil completo mantém todas as estações em cada conjunto.
 
@@ -370,7 +370,7 @@ Nenhuma feature tem |ρ| ≥ 0,9 com o target. Uma correlação assim indicaria 
 | 2 | Agregados futuros ou outras colunas `alvo_*` entrarem em X | `validar_sem_leakage` bloqueia `max_fut_*`, `acum_fut_*`, `alvo_*` e `futuro_*`. |
 | 3 | Divisão aleatória com horas vizinhas no treino e no teste | Partição por ano (out-of-time) e `TimeSeriesSplit(gap={HORIZONTE_H})` no treino. |
 | 4 | Janela do alvo cruzando a fronteira entre partições | Janelas que cruzam o ano ficam `NaN`; `assert` no script. |
-| 5 | Scaler, SMOTE ou seleção de features ajustados com validação/teste | Todas as transformações ficam dentro de um `Pipeline` ajustado só no treino (DIA 5). |
+| 5 | Scaler, SMOTE ou seleção de features ajustados com validação/teste | Todas as transformações ficam dentro de um `Pipeline` ajustado só no treino (`ml/classification/`). |
 | 6 | Rótulos de cluster usados como feature | O K-Means foi ajustado em 2018–2021; usar o rótulo levaria informação do teste. Vetado em `validar_sem_leakage`. |
 | 7 | Imputação olhando para o futuro | `ler_csv` usa só forward-fill (valor passado). Nenhuma interpolação centrada ou backfill. |
 | 8 | Features do Open-Meteo (`{FEATURES_OPEN_METEO[0]}`, ..., `om_precip`) | Vêm de arquivo histórico/reanálise, que pode incorporar observações posteriores a *t*, e `om_precip` é praticamente a chuva modelada. **Ficam fora** até se confirmar que estão disponíveis no instante da previsão. |

@@ -70,7 +70,7 @@ As três partições foram recalculadas na **mesma matriz** e avaliadas pela **m
 
 ![Comparação no plano PCA](figuras/clusters_pca_comparacao.png)
 
-## Para o cartão "DIA 4 — Comparação KMeans, DBSCAN, HDBSCAN e Mean Shift"
+## Uso na comparação entre algoritmos (`reports/comparacao_clustering/`)
 
 - Métricas, tempo e parâmetros do Mean Shift: `comparacao_kmeans_dbscan.csv` (linha "Mean Shift") e `metricas_bandwidth.csv`.
 - Rótulo de cada registro, para cruzar com os outros algoritmos pela coluna `datetime`: `registros_clusterizados.csv`.

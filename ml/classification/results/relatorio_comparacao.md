@@ -1,6 +1,6 @@
-# Comparação dos classificadores — DIA 5
+# Comparação dos classificadores
 
-Modelos incluídos: 9 (Grupo 1 — Modelos tradicionais, Grupo 2 — Ensembles de árvores, Grupo 3 — Gradient Boosting). Quando os outros grupos salvarem `results/metrics/resumo_<grupo>.csv`, rodar `python ml/classification/comparison.py` de novo atualiza esta comparação.
+Modelos incluídos: 9 (Grupo 1 — Modelos tradicionais, Grupo 2 — Ensembles de árvores, Grupo 3 — Gradient Boosting). Novos modelos entram na comparação ao salvar `results/metrics/resumo_<grupo>.csv` e executar `python ml/classification/comparison.py`.
 
 ## Como foi feito
 
@@ -40,7 +40,7 @@ Modelos incluídos: 9 (Grupo 1 — Modelos tradicionais, Grupo 2 — Ensembles d
 - **LightGBM** — melhor F1 macro (validação): F1 macro 0,408 na validação e 0,399 no teste; recall Forte 0,144 / 0,085.
 - **Extra Trees** — melhor recall Forte (validação): F1 macro 0,400 na validação e 0,407 no teste; recall Forte 0,394 / 0,489.
 
-A decisão final sai depois que os Grupos 2 e 3 adicionarem os resultados de ensembles e boosting.
+A escolha final, com o limiar de decisão, está em `limiar_forte/relatorio_limiar.md` e `../modelo_final/README.md`.
 
 ## Parâmetros registrados
 
