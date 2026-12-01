@@ -1,0 +1,29 @@
+{
+  "dataset_entrada": "dados/df_recife_datetime.csv",
+  "sha256_csv": "c5eb0aa028e8ff569159a5ee83455834cebc81f51e051a165784063a8d83a2b0",
+  "registros": 33371,
+  "features": [
+    "pressao_mb",
+    "temp_c",
+    "temp_orvalho_c",
+    "umid_pct",
+    "hora_sin",
+    "hora_cos",
+    "mes_sin",
+    "mes_cos"
+  ],
+  "transformacao": "StandardScaler -> PCA(n_components=0.95, svd_solver='full')",
+  "componentes": 6,
+  "variancia_retida_pct": 97.6146,
+  "dataset_saida": "dados/df_recife_pca.csv",
+  "usado_por": [
+    "ml/experimento_kmeans.py",
+    "Notebooks/dbscan_recife.ipynb",
+    "ml/experimento_hdbscan_recife.py",
+    "ml/experimento_meanshift_recife.py",
+    "ml/experimento_comparacao_clustering.py"
+  ],
+  "python": "3.12.7",
+  "scikit_learn": "1.9.1",
+  "comando_reproducao": "python ml/pca_transformacao.py"
+}
