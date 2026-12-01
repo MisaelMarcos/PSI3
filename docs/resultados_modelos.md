@@ -41,6 +41,8 @@ A partir dessas medições criamos 33 variáveis que descrevem a situação até
 
 Antes de prever, queríamos saber se as horas se organizam em "tipos de clima" que se repetem. Para isso usamos **clusterização**: técnicas que agrupam automaticamente as horas parecidas, olhando pressão, temperatura, ponto de orvalho, umidade, hora do dia e mês. **A chuva não foi usada para formar os grupos**; ela serve depois para conferir se os grupos fazem sentido.
 
+Antes de agrupar, **padronizamos** as variáveis (todas na mesma escala, para nenhuma dominar por ter números maiores) e aplicamos **PCA**, que resume as 8 variáveis em 6 componentes mantendo 97,6% da informação. O número de grupos do K-Means foi escolhido testando de 2 a 20 grupos, com os critérios de Elbow e Silhouette calculados depois do PCA.
+
 Comparamos quatro técnicas na mesma base:
 
 | Técnica | Grupos | Horas sem grupo | Separação (Silhouette) | Chuva nos 2 grupos mais chuvosos | Concordância com o K-Means (ARI) |
@@ -52,13 +54,15 @@ Comparamos quatro técnicas na mesma base:
 
 **Escolhemos o K-Means com 5 grupos**: é o que melhor separa os grupos, cobre todas as horas e mais concentra a chuva em poucos grupos. O Mean Shift, que descobre sozinho quantos grupos existem, encontrou grupos parecidos, o que confirma o resultado. DBSCAN e HDBSCAN formam poucos grupos muito grandes e deixam parte das horas sem grupo.
 
-| Tipo de clima (K-Means) | Horas | Temperatura média | Umidade média | Horas com chuva | Parte de toda a chuva |
+Para cada tipo mostramos a média e o desvio-padrão: grupos com a mesma média podem ter variações muito diferentes.
+
+| Tipo de clima (K-Means) | Horas | Temperatura (média ± desvio) | Umidade (média ± desvio) | Horas com chuva | Parte de toda a chuva |
 |---|---|---|---|---|---|
-| 0 — Fresco e muito úmido | 22% | 22,7 °C | 89% | 26,2% | 37% |
-| 1 — Morno e abafado | 23% | 25,1 °C | 88% | 23,5% | 53% |
-| 2 — Morno e umidade intermediária | 19% | 25,4 °C | 79% | 7,0% | 7% |
-| 3 — Quente e menos úmido | 17% | 27,3 °C | 67% | 4,7% | 2% |
-| 4 — Muito quente e mais seco | 20% | 29,8 °C | 62% | 2,3% | 1% |
+| 0 — Fresco e muito úmido | 22% | 22,7 ± 1,4 °C | 89 ± 7% | 26,2% | 37% |
+| 1 — Morno e abafado | 23% | 25,1 ± 1,7 °C | 88 ± 6% | 23,5% | 53% |
+| 2 — Morno e umidade intermediária | 19% | 25,4 ± 1,4 °C | 79 ± 7% | 7,0% | 7% |
+| 3 — Quente e menos úmido | 17% | 27,3 ± 1,5 °C | 67 ± 7% | 4,7% | 2% |
+| 4 — Muito quente e mais seco | 20% | 29,8 ± 1,4 °C | 62 ± 7% | 2,3% | 1% |
 
 ![Como ler: cada círculo é um grupo de uma técnica; quanto mais à esquerda, mais fresco; quanto mais alto, mais horas com chuva; o tamanho indica quantas horas o grupo tem. Os grupos frescos e úmidos (canto superior esquerdo) concentram a chuva.](../reports/comparacao_clustering/figuras/chuva_por_grupo.png)
 
@@ -135,6 +139,8 @@ Todo alerta pode acertar ou errar de dois jeitos, e os dois erros não custam o 
 
 **O alarme falso também tem limite.** Um alerta que toca o tempo todo perde a credibilidade. Por isso o critério não foi "avisar sempre": escolhemos o limiar que detecta pelo menos 70% das chuvas fortes **com o menor número possível de alarmes falsos**, contando horas seguidas de alerta como um único aviso.
 
+**Uma diferença grande entre detecção e precisão pode indicar vazamento de dados.** Aqui ela é proposital: vem do limiar, escolhido para priorizar a detecção, e do fato de a chuva forte ser rara. A verificação de vazamento (seção 12) confirma que o modelo não usa nenhuma informação do futuro.
+
 ## 9. A solução: um limiar de decisão
 
 Em vez de escolher sempre a faixa mais provável, o alerta passa a tocar quando a **probabilidade de chuva forte passa de um limiar**. O limiar de cada modelo foi escolhido com os dados de 2020 e conferido em 2021. A última linha mostra uma regra simples, sem modelo ("se choveu forte nas últimas 3 horas, vai continuar"), como referência.
@@ -151,6 +157,8 @@ Em vez de escolher sempre a faixa mais provável, o alerta passa a tocar quando 
 | Persistência (regra simples, sem modelo) | — | 30% | 30% | 0,5 |
 
 Com o limiar, todos os modelos passam a detectar a maior parte das chuvas fortes. A regra simples erra pouco, mas deixa passar 70% das chuvas fortes, porque só reage depois que a chuva já começou.
+
+**Antes do limiar, testamos balancear as classes.** Comparamos três estratégias, sempre aplicadas só aos dados de treino: nenhuma, pesos maiores para as classes raras e SMOTE (que cria exemplos sintéticos das classes raras; o SMOTENC, versão para variáveis categóricas, não se aplica porque todas as nossas variáveis são numéricas). Os pesos de classe deram o melhor equilíbrio. O SMOTE aumentou o overfitting e reduziu a detecção de chuva forte, por isso ficou de fora. O limiar foi o que resolveu de fato.
 
 ![Como ler: cada linha mostra, para um modelo, a troca entre detectar mais chuvas fortes (eixo horizontal) e ter mais alertas confirmados (eixo vertical). Quanto mais alta e mais à direita a linha, melhor o modelo identifica o risco. A linha pontilhada é o acaso; a tracejada, a meta de 70% de detecção.](../ml/classification/results/limiar_forte/curva_precisao_recall_forte.png)
 
@@ -207,6 +215,8 @@ Usamos **SHAP** para explicar cada previsão: para cada hora, ele divide a decis
 - **Muitos alarmes falsos são quase acertos:** na maioria deles choveu, só que menos de 10 mm em 3 horas.
 - **O ponto fraco são as chuvas que começam de repente:** metade das chuvas fortes sem alerta não tinha chuva nas horas anteriores; a estação só via ar úmido.
 
+O SHAP mostra as associações que o modelo aprendeu com os dados, não relações de causa e efeito.
+
 Análise completa, com as 10 variáveis mais importantes e três horas de 2021 explicadas uma a uma, em `ml/classification/results/shap/relatorio_shap.md`.
 
 ## 12. Garantias de qualidade
@@ -221,6 +231,7 @@ Análise completa, com as 10 variáveis mais importantes e três horas de 2021 e
 - Cerca de um aviso falso por dia no alerta de chuva forte.
 - Quatro anos de dados (2018–2021); 2021 teve mais chuva forte que os anos anteriores.
 - Dados de vento ficaram de fora por terem muitos valores ausentes.
+- Os dados são apenas meteorológicos, sem variáveis pessoais (como gênero ou raça). Como há uma única estação, o mesmo alerta vale para toda a cidade, o que pode ser impreciso para bairros mais distantes dela.
 
 ## Glossário
 

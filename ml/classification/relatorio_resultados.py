@@ -95,8 +95,10 @@ def blocos(r: dict) -> list[tuple]:
 
     faixas = {"Sem chuva": "menos de 0,2 mm", "Fraca": "de 0,2 a 2,5 mm", "Moderada": "de 2,5 a 10 mm", "Forte": "10 mm ou mais"}
     tab_classes = [[c.classe_nome, faixas[c.classe_nome], pct(c.participacao_pct / 100, 1)] for c in classes.itertuples()]
+    desv = pd.read_csv(ROOT / "reports" / "kmeans_recife" / "perfis_clusters.csv").set_index(["cluster", "coluna"])["desvio_padrao"].to_dict()
     tab_km = [[f"{int(c.cluster[1:])} — {CLUSTER_NAMES[int(c.cluster[1:])]}", pct(c.participacao_pct / 100, 0),
-               f"{num(c.temp_c_media, 1)} °C", pct(c.umid_pct_media / 100, 0), pct(c.horas_com_chuva_pct / 100, 1),
+               f"{num(c.temp_c_media, 1)} ± {num(desv[(int(c.cluster[1:]), 'temp_c')], 1)} °C",
+               f"{num(c.umid_pct_media, 0)} ± {num(desv[(int(c.cluster[1:]), 'umid_pct')], 0)}%", pct(c.horas_com_chuva_pct / 100, 1),
                pct(c.parcela_da_chuva_total_pct / 100, 0)] for c in km.itertuples()]
     tab_clu = [[a, str(int(l.n_clusters)), pct(l.ruido_pct / 100, 1), num(l.silhouette_nao_ruido, 3),
                 pct(l.chuva_2_grupos_mais_chuvosos_pct / 100, 0), num(l.ari_vs_kmeans, 2)] for a, l in clu.iterrows()]
@@ -148,10 +150,12 @@ def blocos(r: dict) -> list[tuple]:
         ]),
         ("h2", "4. Os tipos de clima de Recife"),
         ("p", "Antes de prever, queríamos saber se as horas se organizam em \"tipos de clima\" que se repetem. Para isso usamos <b>clusterização</b>: técnicas que agrupam automaticamente as horas parecidas, olhando pressão, temperatura, ponto de orvalho, umidade, hora do dia e mês. <b>A chuva não foi usada para formar os grupos</b>; ela serve depois para conferir se os grupos fazem sentido."),
+        ("p", "Antes de agrupar, <b>padronizamos</b> as variáveis (todas na mesma escala, para nenhuma dominar por ter números maiores) e aplicamos <b>PCA</b>, que resume as 8 variáveis em 6 componentes mantendo 97,6% da informação. O número de grupos do K-Means foi escolhido testando de 2 a 20 grupos, com os critérios de Elbow e Silhouette calculados depois do PCA."),
         ("p", "Comparamos quatro técnicas na mesma base:"),
         ("table", ["Técnica", "Grupos", "Horas sem grupo", "Separação (Silhouette)", "Chuva nos 2 grupos mais chuvosos", "Concordância com o K-Means (ARI)"], tab_clu, [2.6, 1.6, 2.4, 2.8, 3.6, 3.6]),
         ("p", "<b>Escolhemos o K-Means com 5 grupos</b>: é o que melhor separa os grupos, cobre todas as horas e mais concentra a chuva em poucos grupos. O Mean Shift, que descobre sozinho quantos grupos existem, encontrou grupos parecidos, o que confirma o resultado. DBSCAN e HDBSCAN formam poucos grupos muito grandes e deixam parte das horas sem grupo."),
-        ("table", ["Tipo de clima (K-Means)", "Horas", "Temperatura média", "Umidade média", "Horas com chuva", "Parte de toda a chuva"], tab_km, [5.0, 1.6, 2.8, 2.6, 2.6, 2.8]),
+        ("p", "Para cada tipo mostramos a média e o desvio-padrão: grupos com a mesma média podem ter variações muito diferentes."),
+        ("table", ["Tipo de clima (K-Means)", "Horas", "Temperatura (média ± desvio)", "Umidade (média ± desvio)", "Horas com chuva", "Parte de toda a chuva"], tab_km, [5.0, 1.6, 2.8, 2.6, 2.6, 2.8]),
         ("img", REP / "comparacao_clustering" / "figuras" / "chuva_por_grupo.png",
          "Como ler: cada círculo é um grupo de uma técnica; quanto mais à esquerda, mais fresco; quanto mais alto, mais horas com chuva; o tamanho indica quantas horas o grupo tem. Os grupos frescos e úmidos (canto superior esquerdo) concentram a chuva."),
         ("h2", "5. O que exatamente o modelo prevê"),
@@ -190,10 +194,12 @@ def blocos(r: dict) -> list[tuple]:
         ("p", "É a lógica de um detector de fumaça: ele pode tocar quando o bolo queima, mas não pode ficar quieto num incêndio. Num sistema de alerta, <b>deixar passar a chuva forte é o erro mais caro</b>, por isso o modelo foi ajustado para errar preferencialmente do lado do alarme falso."),
         ("p", f"<b>Na prática, em 2021:</b> decidindo da forma padrão, o modelo com melhor F1 macro (LightGBM) teria deixado passar {lgbm_perdidas} das {a_f['eventos']} horas de chuva forte. O alerta escolhido deixou passar {a_f['eventos'] - a_f['detectados']}."),
         ("p", "<b>O alarme falso também tem limite.</b> Um alerta que toca o tempo todo perde a credibilidade. Por isso o critério não foi \"avisar sempre\": escolhemos o limiar que detecta pelo menos 70% das chuvas fortes <b>com o menor número possível de alarmes falsos</b>, contando horas seguidas de alerta como um único aviso."),
+        ("p", "<b>Uma diferença grande entre detecção e precisão pode indicar vazamento de dados.</b> Aqui ela é proposital: vem do limiar, escolhido para priorizar a detecção, e do fato de a chuva forte ser rara. A verificação de vazamento (seção 12) confirma que o modelo não usa nenhuma informação do futuro."),
         ("h2", "9. A solução: um limiar de decisão"),
         ("p", "Em vez de escolher sempre a faixa mais provável, o alerta passa a tocar quando a <b>probabilidade de chuva forte passa de um limiar</b>. O limiar de cada modelo foi escolhido com os dados de 2020 e conferido em 2021. A última linha mostra uma regra simples, sem modelo (\"se choveu forte nas últimas 3 horas, vai continuar\"), como referência."),
         ("table", ["Modelo", "Limiar", "Detecta chuva forte", "Precisão", "Avisos falsos por semana"], tab_limiar, [5.2, 2.0, 3.2, 2.4, 3.6]),
         ("p", "Com o limiar, todos os modelos passam a detectar a maior parte das chuvas fortes. A regra simples erra pouco, mas deixa passar 70% das chuvas fortes, porque só reage depois que a chuva já começou."),
+        ("p", "<b>Antes do limiar, testamos balancear as classes.</b> Comparamos três estratégias, sempre aplicadas só aos dados de treino: nenhuma, pesos maiores para as classes raras e SMOTE (que cria exemplos sintéticos das classes raras; o SMOTENC, versão para variáveis categóricas, não se aplica porque todas as nossas variáveis são numéricas). Os pesos de classe deram o melhor equilíbrio. O SMOTE aumentou o overfitting e reduziu a detecção de chuva forte, por isso ficou de fora. O limiar foi o que resolveu de fato."),
         ("img", LIMIAR / "curva_precisao_recall_forte.png",
          "Como ler: cada linha mostra, para um modelo, a troca entre detectar mais chuvas fortes (eixo horizontal) e ter mais alertas confirmados (eixo vertical). Quanto mais alta e mais à direita a linha, melhor o modelo identifica o risco. A linha pontilhada é o acaso; a tracejada, a meta de 70% de detecção."),
         ("p", "<b>Por que a Logistic Regression:</b> é o modelo cuja linha fica mais alta no gráfico, ou seja, o que melhor distingue as horas de risco. Ela tem desempenho parecido nos dados de treino e nos de avaliação (não \"decorou\" o treino), é simples de explicar e de colocar no aplicativo. Os modelos de boosting têm F1 macro um pouco maior, mas se ajustam demais aos dados de treino e identificam pior o risco de chuva forte."),
@@ -219,6 +225,7 @@ def blocos(r: dict) -> list[tuple]:
             "<b>Muitos alarmes falsos são quase acertos:</b> na maioria deles choveu, só que menos de 10 mm em 3 horas.",
             "<b>O ponto fraco são as chuvas que começam de repente:</b> metade das chuvas fortes sem alerta não tinha chuva nas horas anteriores; a estação só via ar úmido.",
         ]),
+        ("p", "O SHAP mostra as associações que o modelo aprendeu com os dados, não relações de causa e efeito."),
         ("p", "Análise completa, com as 10 variáveis mais importantes e três horas de 2021 explicadas uma a uma, em <code>ml/classification/results/shap/relatorio_shap.md</code>."),
         ("h2", "12. Garantias de qualidade"),
         ("bullets", [
@@ -232,6 +239,7 @@ def blocos(r: dict) -> list[tuple]:
             "Cerca de um aviso falso por dia no alerta de chuva forte.",
             "Quatro anos de dados (2018–2021); 2021 teve mais chuva forte que os anos anteriores.",
             "Dados de vento ficaram de fora por terem muitos valores ausentes.",
+            "Os dados são apenas meteorológicos, sem variáveis pessoais (como gênero ou raça). Como há uma única estação, o mesmo alerta vale para toda a cidade, o que pode ser impreciso para bairros mais distantes dela.",
         ]),
         ("h2", "Glossário"),
         ("table", ["Termo", "Significado"], [
