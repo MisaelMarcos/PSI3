@@ -1,0 +1,52 @@
+# Análise dos Ensembles de Árvores — Random Forest e Extra Trees
+
+Este relatório documenta a avaliação complementar dos modelos do **Grupo 2** (`train_ensembles.py`): comparação de balanceamento (`SMOTE` só no treino vs. `class_weight` vs. sem balanceamento), investigação de overfitting, discussão entre treino/validação/teste, análise de erros nas classes minoritárias e definição do candidato final entre os ensembles.
+
+## 1. SMOTE / SMOTENC e Balanceamento Aplicado Apenas ao Treino
+
+- **SMOTE vs. SMOTENC:** todas as 33 variáveis de `FEATURES_CLASSIFICACAO` são numéricas (0 variáveis categóricas). Portanto, **SMOTE** é o método aplicável e **SMOTENC não se aplica** ao conjunto.
+- **Prevenção de vazamento:** o `SMOTE` é encapsulado em `imblearn.pipeline.Pipeline`, garantindo que amostras sintéticas sejam geradas **exclusivamente no treino (2018–2019)**. Validação (2020) e teste (2021) permanecem 100% originais.
+
+| Modelo | Estratégia | F1 macro treino | F1 macro val (2020) | Gap (Tr–Val) | Recall Moderada (val) | Recall Forte (val) | Precisão Forte (val) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Random Forest | sem balanceamento | 0,506 | 0,331 | 0,175 | 0,047 | 0,010 | 0,200 |
+| Random Forest | pesos de classe | 0,671 | 0,395 | 0,275 | 0,362 | 0,308 | 0,118 |
+| Random Forest | SMOTE (so treino) | 0,818 | 0,397 | 0,421 | 0,259 | 0,173 | 0,130 |
+| Extra Trees | sem balanceamento | 0,424 | 0,297 | 0,127 | 0,005 | 0,000 | 0,000 |
+| Extra Trees | pesos de classe | 0,625 | 0,400 | 0,225 | 0,372 | 0,394 | 0,108 |
+| Extra Trees | SMOTE (so treino) | 0,791 | 0,405 | 0,385 | 0,337 | 0,250 | 0,122 |
+
+**Leitura do balanceamento:**
+- **Sem balanceamento**, ambos os ensembles praticamente ignoram a classe minoritária `Forte` na validação.
+- **`pesos de classe` (`class_weight="balanced"`)** entregou o melhor equilíbrio entre `F1 macro`, `Recall Forte` e `Recall Moderada`, com menor overfitting que o `SMOTE` — resultado consistente com o observado nos modelos de boosting (`balanceamento_boosting.csv`).
+- **`SMOTE (só treino)`** eleva marginalmente o `F1 macro` na validação (+0,002 no RF e +0,005 no ET), mas **dispara o overfitting** (`gap` salta de `0,275` para `0,421` no RF e de `0,225` para `0,385` no ET) e **derruba o `Recall Forte`** quase pela metade (`0,308 → 0,173` no RF e `0,394 → 0,250` no ET), além de piorar `Recall Moderada`. Por isso, `class_weight="balanced"` foi mantido na configuração final.
+
+## 2. Overfitting e Diferença entre Treino (2018–2019), Validação (2020) e Teste (2021)
+
+| Modelo | Hiperparâmetros (val) | F1 macro treino | F1 macro val | F1 macro teste | Gap Tr–Val (overfit) | Recall Forte val | Recall Forte teste | Precisão Forte teste | Tempo treino |
+|---|---|---:|---:|---:|---|---:|---:|---:|---:|
+| Extra Trees | `{"max_depth": null, "min_samples_leaf": 10}` | 0,625 | 0,400 | 0,407 | 0,225 (sim) | 0,394 | 0,489 | 0,139 | 0,42 s |
+| Random Forest | `{"max_depth": 16, "min_samples_leaf": 10}` | 0,671 | 0,395 | 0,422 | 0,275 (sim) | 0,308 | 0,468 | 0,171 | 0,58 s |
+
+**Discussão treino × validação × teste e overfitting:**
+- **Indício de overfitting no treino:** ambos os ensembles exibem `gap` treino–validação elevado (`0,225` no Extra Trees e `0,275` no Random Forest) porque árvores profundas (`max_depth=None/16` com `min_samples_leaf=10`) conseguem memorizar padrões locais de 2018–2019. Na grade testada (`random_forest_grade.csv` e `extra_trees_grade.csv`), limitar `max_depth=8` e `min_samples_leaf=20` aumenta o recall da classe `Forte` na validação (até `0,567` no Extra Trees), mas reduz o `F1 macro` global (`0,369`).
+- **Generalização out-of-time (validação 2020 × teste 2021):** apesar do gap em relação ao treino, **nenhum dos dois ensembles degradou no ano inédito de 2021**. Pelo contrário, ambos mantiveram ou elevaram o desempenho fora da amostra: `Extra Trees` foi de `0,400` (val) para `0,407` (teste), e `Random Forest` subiu de `0,395` (val) para `0,422` (teste), acompanhando também a maior incidência relativa de chuva forte em 2021 (`1,90%` vs. `1,19%` em 2020).
+
+## 3. Análise de Erros nas Classes Minoritárias (Teste 2021)
+
+- **Extra Trees (`141` horas reais de chuva Forte em 2021):** **69** acertos (`Forte`), **39** previstos como `Moderada` (somando `Moderada + Forte`, sinaliza chuva relevante em **76,6%** dos eventos), **28** como `Fraca` e **5** como `Sem chuva`.
+- **Random Forest (`141` horas reais de chuva Forte em 2021):** **66** acertos (`Forte`), **46** previstos como `Moderada` (somando `Moderada + Forte`, sinaliza chuva relevante em **79,4%** dos eventos), **24** como `Fraca` e **5** como `Sem chuva`.
+
+Os falsos negativos críticos (chuva forte prevista como `Sem chuva`) são baixos em ambos os modelos; a maior parcela dos erros da classe `Forte` cai na classe vizinha `Moderada` (erro de fronteira próximo ao corte de 10 mm).
+
+## 4. Modelo Candidato Final dos Ensembles
+
+- **Candidato final do Grupo 2 (escolhido exclusivamente na validação 2020):** **`Extra Trees`** (`max_depth=None, min_samples_leaf=10, n_estimators=300, class_weight="balanced"`).
+- **Justificativa:** superou o `Random Forest` na validação tanto em `F1 macro` (`0,400` vs. `0,395`) quanto em `Recall Forte` (`0,394` vs. `0,308`), com menor gap de overfitting (`0,225` vs. `0,275`) e treino mais rápido (`0,42 s`).
+- **Papel do `Random Forest`:** ficou como excelente alternativa (maior `F1 macro` no teste: `0,422`, e maior `Precisão Forte`: `0,171`), sendo uma opção válida caso se priorize reduzir falsos alarmes.
+
+## Arquivos
+- `metrics/balanceamento_ensembles.csv`
+- `metrics/resumo_grupo2_ensembles.csv`
+- `metrics/random_forest_metricas.csv`, `metrics/extra_trees_metricas.csv`
+- `confusion_matrices/random_forest.png`, `confusion_matrices/extra_trees.png`
