@@ -4,6 +4,8 @@ Projeto Interdisciplinar para Sistemas de Informação 3 (PISI3) — BSI/UFRPE.
 
 Usamos 4 anos de dados horários da estação meteorológica do INMET em Recife para **encontrar os padrões de clima da cidade** e **prever a chuva das próximas 3 horas**, com um alerta pensado para quem precisa decidir se sai de casa.
 
+> 📄 **Comece por aqui:** [Resultados dos modelos e as decisões da equipe](docs/resultados_modelos.md) ([versão em PDF](docs/resultados_modelos.pdf)): o que prevemos, a comparação dos modelos, por que preferimos um alarme falso a deixar passar uma chuva forte e a nossa linha de raciocínio, passo a passo.
+
 ## 🎯 Pergunta do projeto
 
 > Com o que a estação mede agora (pressão, temperatura, umidade e chuva recente), dá para avisar com 3 horas de antecedência que vem chuva forte?
