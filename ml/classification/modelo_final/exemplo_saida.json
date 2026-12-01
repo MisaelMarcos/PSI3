@@ -1,0 +1,15 @@
+{
+  "probabilidades": {
+    "Sem chuva": 0.0864,
+    "Fraca": 0.3111,
+    "Moderada": 0.3799,
+    "Forte": 0.2226
+  },
+  "classe_mais_provavel": "Moderada",
+  "alerta_chuva_forte": false,
+  "alerta_chuva_moderada_ou_forte": true,
+  "nivel": "atencao_chuva_moderada_ou_forte",
+  "mensagem": "Atenção: risco de chuva moderada ou forte (>= 2,5 mm) nas próximas 3 horas",
+  "versao_modelo": "1.0.0",
+  "referencia_utc": "2021-11-12 03:00:00+00:00"
+}

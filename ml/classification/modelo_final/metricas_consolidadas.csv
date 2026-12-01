@@ -1,0 +1,4 @@
+particao,anos,registros,f1_macro_regra_padrao,accuracy_regra_padrao,forte_recall,forte_precisao,forte_avisos_falsos_semana,forte_pr_auc,moderada_ou_forte_recall,moderada_ou_forte_precisao,moderada_ou_forte_avisos_falsos_semana,moderada_ou_forte_pr_auc
+treino,"2018, 2019",16974,0.373492,0.624013,0.762115,0.079249,4.473666,0.187391,0.743087,0.215580,4.671615,0.345434
+validacao,2020,8751,0.340915,0.610673,0.721154,0.052120,5.068221,0.162475,0.705882,0.172002,4.818649,0.272714
+teste,2021,7436,0.306604,0.479290,0.815603,0.064898,7.184508,0.250505,0.868750,0.179471,5.625605,0.421248
