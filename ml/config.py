@@ -23,9 +23,6 @@ WORKING_FEATURES_CSV = REPO_ROOT / "dados" / "df_recife_features.csv"
 CLUSTER_FEATURES_CSV = REPO_ROOT / "dados" / "df_recife_cluster_features.csv"
 TARGETS_CSV = REPO_ROOT / "dados" / "df_recife_alvos.csv"
 
-PIPELINE_DATA_DIR = REPO_ROOT / "src" / "backend" / "pipeline" / "data"
-SCORE_BAIRRO_CSV = PIPELINE_DATA_DIR / "score_bairro.csv"
-BAIRROS_GEO_CSV = PIPELINE_DATA_DIR / "bairros_geo.csv"
 
 MODELS_DIR = BASE_DIR / "models"
 OUTPUT_DIR = BASE_DIR / "outputs"
