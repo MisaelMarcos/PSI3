@@ -1,0 +1,5 @@
+algoritmo,tipo,parametros,origem,tempo_s,n_clusters,registros_ruido,ruido_pct,cobertura_pct,menor_cluster_pct,maior_cluster_pct,silhouette_nao_ruido,davies_bouldin_nao_ruido,calinski_harabasz_nao_ruido,chuva_pct_min_cluster,chuva_pct_max_cluster,chuva_2_grupos_mais_chuvosos_pct,ari_vs_kmeans
+K-Means,Particional (centroides),"K=5, n_init=10",ml/experimento_kmeans.py,0.247127,5,0,0.000000,100.000000,16.679153,22.774265,0.217271,1.452663,8906.710867,2.278781,26.228825,90.160659,1.000000
+DBSCAN,Densidade fixa (eps global),"eps=0,66, min_samples=24",Notebooks/dbscan_recife.ipynb (configuração C6),0.470454,4,3356,10.056636,89.943364,7.197866,39.851967,0.022247,2.130830,3271.889613,6.452956,23.835833,69.261716,0.189361
+HDBSCAN,Densidade hierárquica (variável),"min_cluster_size=25, min_samples=5, eom",ml/experimento_hdbscan_recife.py,5.320390,6,1850,5.543736,94.456264,7.425609,33.346319,0.008349,3.775423,2914.747763,5.816782,23.440860,67.029014,0.198808
+Mean Shift,Densidade (busca de modas),"bandwidth=1,857",ml/experimento_meanshift_recife.py,7.456870,6,0,0.000000,100.000000,10.982590,21.473735,0.214215,1.388468,8184.980349,1.364256,26.528049,88.130445,0.629820

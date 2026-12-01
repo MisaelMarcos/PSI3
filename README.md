@@ -25,7 +25,9 @@ As variáveis usadas e o tratamento de cada uma estão em `ml/features.py` e `ml
 |---|---|---|
 | Auditoria e EDA | Como é a chuva em Recife e o que vem antes dela? | `Notebooks/nova_eda_#1.ipynb`, `Notebooks/nova_eda_#2.ipynb` |
 | Engenharia de features | Quais sinais da estação ajudam a prever? (33 features, todas com dados até a hora atual) | `ml/features.py`, `ml/outputs/` |
-| Clusterização | Existem "tipos de clima" que se repetem? | `ml/experimento_kmeans.py`, `ml/experimento_hdbscan_recife.py`, `ml/experimento_meanshift_recife.py`, `Notebooks/dbscan_recife.ipynb`, `reports/` |
+| PCA | Como reduzir as variáveis antes de agrupar? (6 componentes, 97,6% da variância) | `ml/pca_transformacao.py`, `Notebooks/pca.ipynb`, `reports/pca_recife/` |
+| Clusterização | Existem "tipos de clima" que se repetem? | `ml/experimento_kmeans.py`, `ml/experimento_hdbscan_recife.py`, `ml/experimento_meanshift_recife.py`, `Notebooks/dbscan_recife.ipynb` |
+| Comparação dos 4 algoritmos | Qual agrupamento é mais útil para o projeto? | `ml/experimento_comparacao_clustering.py`, `reports/comparacao_clustering/` |
 | Definição do alvo | O que exatamente vamos prever e como separar treino e teste? | `ml/experimento_target.py`, `reports/target_classificacao/` |
 | Classificação | Qual dos 9 modelos prevê melhor a chuva? | `ml/classification/` |
 | Modelo final | Qual modelo vai para o app e com qual regra de alerta? | `ml/classification/modelo_final/` |
@@ -40,6 +42,8 @@ As variáveis usadas e o tratamento de cada uma estão em `ml/features.py` e `ml
 | DBSCAN | 4 | 10,1% |
 | HDBSCAN | 6 | 5,5% |
 | Mean Shift | 6 | 0% |
+
+Na comparação dos 4 na mesma base (`reports/comparacao_clustering/`), o K-Means foi escolhido como agrupamento principal: maior Silhouette, cobre todas as horas e separa melhor as horas com chuva. O Mean Shift, sem receber o número de grupos, chega a regimes parecidos (ARI 0,63), o que confirma o resultado.
 
 **Previsão (classificação).** O alvo é a chuva acumulada nas próximas 3 horas, em 4 classes: sem chuva, fraca, moderada e forte (≥ 10 mm). Treinamos em 2018–2019, ajustamos em 2020 e testamos em 2021, um ano que o modelo nunca viu. Dos 9 modelos testados, os de boosting têm o maior F1 macro, mas com a regra padrão ("a classe mais provável ganha") detectam só 9–14% das chuvas fortes. A solução foi um limiar de decisão escolhido na validação.
 
