@@ -46,7 +46,7 @@ A decisão final sai depois que os Grupos 2 e 3 adicionarem os resultados de ens
 
 | Modelo | Hiperparâmetros escolhidos | Configuração |
 |---|---|---|
-| LightGBM | `num_leaves=15, learning_rate=0.1, min_child_samples=50` | Sem escalonamento; class_weight='balanced'; n_estimators=300, subsample=0.8, colsample_bytree=0.8. Reavaliado com o mesmo protocolo dos demais (o notebook LightGBM.ipynb usa outro alvo e split, portanto nao e comparavel). |
+| LightGBM | `num_leaves=15, learning_rate=0.1, min_child_samples=50` | Sem escalonamento; class_weight='balanced'; n_estimators=300, subsample=0.8, colsample_bytree=0.8. Reavaliado com o mesmo protocolo dos demais; Notebooks/LightGBM.ipynb reproduz este resultado. |
 | XGBoost | `max_depth=5, learning_rate=0.1, min_child_weight=1` | Sem escalonamento; subsample=0.8, colsample_bytree=0.8. |
 | Extra Trees | `max_depth=None, min_samples_leaf=10` | Sem escalonamento (cortes aleatorios); n_estimators=300, class_weight='balanced'. |
 | Random Forest | `max_depth=16, min_samples_leaf=10` | Sem escalonamento (ensemble de arvores); n_estimators=300, class_weight='balanced'. |

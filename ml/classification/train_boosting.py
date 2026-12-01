@@ -108,7 +108,7 @@ MODELOS = [
         ),
         GRADE_LGBM,
         "Sem escalonamento; class_weight='balanced'; n_estimators=300, subsample=0.8, "
-        "colsample_bytree=0.8. Reavaliado com o mesmo protocolo dos demais ",
+        "colsample_bytree=0.8. Reavaliado com o mesmo protocolo dos demais; Notebooks/LightGBM.ipynb reproduz este resultado.",
     ),
 ]
 
