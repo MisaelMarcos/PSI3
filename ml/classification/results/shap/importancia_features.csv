@@ -1,0 +1,34 @@
+posicao,feature,descricao,unidade,grupo,shap_medio_abs_forte,shap_medio_abs_moderada,direcao_forte,coeficiente_forte
+1,temp_orvalho_c,Temperatura do ponto de orvalho,°C,Umidade e saturação,0.436936,0.184657,valores altos aumentam o risco,0.588058
+2,umid_pct,Umidade relativa do ar,%,Umidade e saturação,0.355050,0.222060,valores altos aumentam o risco,0.359289
+3,orvalho_depressao,"Temperatura − ponto de orvalho (quanto menor, mais saturado)",°C,Umidade e saturação,0.230536,0.238358,valores altos reduzem o risco,-0.246753
+4,temp_delta_3h,Variação da temperatura em 3 h,°C,Temperatura,0.205753,0.070889,valores altos aumentam o risco,0.285467
+5,temp_delta_1h,Variação da temperatura em 1 h,°C,Temperatura,0.177253,0.048734,valores altos reduzem o risco,-0.275439
+6,hora_cos,Cosseno da hora local (ciclo diário),—,Hora do dia e época do ano,0.159238,0.122563,valores altos aumentam o risco,0.177729
+7,estacao_chuvosa,1 se o mês é de abril a julho (quadra chuvosa de Recife),0/1,Hora do dia e época do ano,0.158641,0.167171,valores altos aumentam o risco,0.162778
+8,pressao_delta_1h,Variação da pressão em 1 h,mB,Pressão,0.133761,0.002597,valores altos aumentam o risco,0.156909
+9,chuva_3h,Chuva acumulada nas últimas 3 h,mm,Chuva recente,0.124734,0.017115,valores altos aumentam o risco,0.264433
+10,umid_delta_3h,Variação da umidade em 3 h,p.p.,Umidade e saturação,0.119785,0.013373,valores altos reduzem o risco,-0.158883
+11,mes_cos,Cosseno do mês (ciclo anual),—,Hora do dia e época do ano,0.110132,0.123305,valores altos reduzem o risco,-0.135460
+12,pressao_delta_3h,Variação da pressão em 3 h,mB,Pressão,0.106022,0.145919,valores altos aumentam o risco,0.121261
+13,amp_temp_1h,Temperatura máx. − mín. na hora anterior,°C,Temperatura,0.103002,0.089138,valores altos reduzem o risco,-0.135220
+14,hora_sin,Seno da hora local (ciclo diário),—,Hora do dia e época do ano,0.093850,0.116136,valores altos reduzem o risco,-0.104847
+15,orvalho_delta_3h,Variação do ponto de orvalho em 3 h,°C,Umidade e saturação,0.089917,0.055125,valores altos reduzem o risco,-0.130995
+16,pressao_delta_6h,Variação da pressão em 6 h,mB,Pressão,0.083823,0.004372,valores altos reduzem o risco,-0.095907
+17,chuva_1h,Chuva na hora t,mm,Chuva recente,0.069951,0.069942,valores altos aumentam o risco,0.186463
+18,amp_umid_1h,Umidade máx. − mín. na hora anterior,p.p.,Umidade e saturação,0.065394,0.111954,valores altos aumentam o risco,0.078055
+19,umid_delta_1h,Variação da umidade em 1 h,p.p.,Umidade e saturação,0.065203,0.082293,valores altos aumentam o risco,0.097680
+20,chuva_12h,Chuva acumulada nas últimas 12 h,mm,Chuva recente,0.057861,0.054737,valores altos aumentam o risco,0.096087
+21,amp_pressao_1h,Pressão máx. − mín. na hora anterior,mB,Pressão,0.040015,0.011848,valores altos aumentam o risco,0.049099
+22,temp_c,Temperatura do ar,°C,Temperatura,0.039986,0.109268,valores altos aumentam o risco,0.048639
+23,chuva_max_3h,Maior chuva horária nas últimas 3 h,mm,Chuva recente,0.034349,0.022883,valores altos reduzem o risco,-0.072363
+24,mes_sin,Seno do mês (ciclo anual),—,Hora do dia e época do ano,0.031075,0.014024,valores altos reduzem o risco,-0.031871
+25,chuva_24h,Chuva acumulada nas últimas 24 h,mm,Chuva recente,0.026064,0.015010,valores altos aumentam o risco,0.038434
+26,pressao_mb,Pressão atmosférica na estação,mB,Pressão,0.017504,0.178861,valores altos reduzem o risco,-0.021859
+27,chuva_max_6h,Maior chuva horária nas últimas 6 h,mm,Chuva recente,0.016593,0.019017,valores altos reduzem o risco,-0.030581
+28,chuva_lag_6h,Chuva 6 h antes de t,mm,Chuva recente,0.016564,0.010539,valores altos reduzem o risco,-0.044080
+29,chuva_6h,Chuva acumulada nas últimas 6 h,mm,Chuva recente,0.014855,0.104570,valores altos aumentam o risco,0.027757
+30,chuva_lag_1h,Chuva 1 h antes de t,mm,Chuva recente,0.011187,0.013809,valores altos aumentam o risco,0.029863
+31,chuva_lag_3h,Chuva 3 h antes de t,mm,Chuva recente,0.009705,0.005314,valores altos aumentam o risco,0.025747
+32,chuva_lag_24h,Chuva 24 h antes de t,mm,Chuva recente,0.009471,0.003895,valores altos aumentam o risco,0.025200
+33,chuva_lag_12h,Chuva 12 h antes de t,mm,Chuva recente,0.007891,0.003841,valores altos reduzem o risco,-0.020953

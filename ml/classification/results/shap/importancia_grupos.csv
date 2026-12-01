@@ -1,0 +1,6 @@
+grupo,n_features,forte,moderada,forte_pct,moderada_pct
+Umidade e saturação,7,0.8005,0.5148,48.0859,39.9772
+Hora do dia e época do ano,5,0.2848,0.1850,17.1074,14.3683
+Chuva recente,12,0.2322,0.1391,13.9505,10.7995
+Pressão,5,0.2012,0.1917,12.0857,14.8840
+Temperatura,4,0.1460,0.2572,8.7705,19.9709
