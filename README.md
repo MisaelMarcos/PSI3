@@ -64,8 +64,9 @@ ml/                       pipeline em Python: leitura, features e experimentos d
 └── outputs/              auditoria das features
 Notebooks/                análises exploratórias e notebooks de clusterização
 reports/                  relatórios e figuras de cada experimento (prontos para o artigo)
-Home.py, pages/           material-base da disciplina (exemplos de Streamlit do professor)
 ```
+
+`Notebooks/antigo/` e `ml/antigo/` guardam as primeiras versões das análises, mantidas como registro.
 
 ## 🚀 Como executar
 
@@ -101,4 +102,4 @@ python ml/classification/prever.py dados/df_recife_datetime.csv   # previsão pa
 
 ## 📚 Créditos
 
-O repositório partiu do material-base da disciplina, do Prof. Gabriel Alves ([gaaj-ufrpe/pisi3-bsi-ufrpe](https://github.com/gaaj-ufrpe/pisi3-bsi-ufrpe)), de onde vêm o `Home.py`, a pasta `pages/` e os exemplos de Streamlit. Dados meteorológicos: Instituto Nacional de Meteorologia (INMET).
+O repositório partiu do material-base da disciplina, do Prof. Gabriel Alves ([gaaj-ufrpe/pisi3-bsi-ufrpe](https://github.com/gaaj-ufrpe/pisi3-bsi-ufrpe)). Os exemplos de Streamlit desse material foram retirados daqui por não fazerem parte do projeto e continuam no repositório original. Dados meteorológicos: Instituto Nacional de Meteorologia (INMET).

@@ -6,3 +6,5 @@ venv
 /.serena/
 /ml/models/
 /ml/outputs/metricas.*
+.idea/
+.ipynb_checkpoints/
