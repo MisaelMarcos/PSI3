@@ -16,6 +16,7 @@ Treino, avaliação e comparação dos classificadores (DIA 5) e escolha, export
 | Grupo 2 — Ensembles de árvores | Random Forest, Extra Trees | Concluído | `train_ensembles.py` → `results/metrics/resumo_grupo2_ensembles.csv` |
 | Grupo 3 — Gradient Boosting | XGBoost, LightGBM, CatBoost | Concluído | `train_boosting.py` → `results/metrics/resumo_grupo3_boosting.csv` |
 | Comparação dos 9 modelos | Tabela, gráfico e candidatos | Concluído | `comparison.py` → `results/relatorio_comparacao.md` |
+| Investigação de erros | Matrizes, métricas por classe, desbalanceamento e balanceamento | Concluído | `analisar_erros.py` → `results/relatorio_investigacao_erros.md` |
 | Limiar para chuva forte | Regra de decisão dos alertas | Concluído | `limiar_forte.py` → `results/limiar_forte/` |
 | Auditoria de leakage | 8 verificações executadas | Concluído | `auditoria_pipeline.py` → `results/auditoria/` |
 | Modelo final | Logistic Regression com 2 alertas, congelada | Concluído | `modelo_final.py` → `modelo_final/` |
@@ -29,8 +30,9 @@ classification/
 ├── evaluation.py           # avaliar_modelo(): hiperparâmetros na validação, métricas, matrizes de confusão
 ├── train_baselines.py      # Grupo 1
 ├── train_ensembles.py      # Grupo 2
-├── train_boosting.py       # Grupo 3 (--balanceamento compara pesos x SMOTE)
+├── train_boosting.py       # Grupo 3 (--balanceamento compara pesos, SMOTE e SMOTENC)
 ├── comparison.py           # junta results/metrics/resumo_*.csv e compara os 9 modelos
+├── analisar_erros.py       # confere matrizes e consolida erros, classes e balanceamento
 ├── limiar_forte.py         # limiar de probabilidade para os alertas
 ├── auditoria_pipeline.py   # verificações de leakage (termina com erro se alguma falhar)
 ├── modelo_final.py         # reajusta, consolida métricas, exporta e congela o modelo final
@@ -41,6 +43,7 @@ classification/
     ├── confusion_matrices/ # matrizes de confusão (validação e teste) de cada modelo
     ├── figures/            # gráfico comparativo
     ├── limiar_forte/       # análise do limiar e figuras para o artigo
+    ├── relatorio_investigacao_erros.md # análise consolidada do Checkpoint 2
     └── auditoria/          # verificações de leakage
 ```
 
@@ -50,10 +53,11 @@ Na raiz do repositório, com as versões do `requirements.txt` (elas reproduzem 
 
 ```bash
 python ml/classification/train_baselines.py
-python ml/classification/train_ensembles.py
-python ml/classification/train_boosting.py
+python ml/classification/train_ensembles.py --balanceamento
+python ml/classification/train_boosting.py --balanceamento
 python ml/classification/comparison.py
 python ml/classification/limiar_forte.py
+python ml/classification/analisar_erros.py
 python ml/classification/auditoria_pipeline.py
 python ml/classification/modelo_final.py
 ```

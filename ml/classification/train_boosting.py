@@ -10,8 +10,8 @@ Decisoes:
     * CatBoost: `auto_class_weights="Balanced"` (nativo).
     * LightGBM: `class_weight="balanced"` (nativo).
 - Hiperparametros: grade pequena, ajustada no treino e escolhida pelo F1 macro na validacao.
-- `testar_balanceamento()` compara sem balanceamento x pesos x SMOTE (apenas no treino, dentro
-  de um Pipeline do imblearn) usando somente a validacao. Rode com `--balanceamento`.
+- `testar_balanceamento()` compara sem balanceamento, pesos, SMOTE e SMOTENC (reamostragem
+  somente no treino, via Pipeline do imblearn) usando a validacao. Rode com `--balanceamento`.
 """
 
 from __future__ import annotations
@@ -114,11 +114,14 @@ MODELOS = [
 
 
 def testar_balanceamento(dados, melhores: dict[str, dict]) -> None:
-    """Sem balanceamento x pesos x SMOTE nos melhores hiperparametros. So treino e reamostrado;
+    """Compara sem balanceamento, pesos, SMOTE e SMOTENC; so o treino e reamostrado;
     Salva em results/metrics/balanceamento_boosting.csv."""
     import pandas as pd
-    from imblearn.over_sampling import SMOTE
+    from imblearn.over_sampling import SMOTE, SMOTENC
     from imblearn.pipeline import Pipeline as ImbPipeline
+
+    coluna_estacao = dados.X["treino"].columns.get_loc("estacao_chuvosa")
+    assert set(dados.X["treino"]["estacao_chuvosa"].unique()) <= {0, 1}
 
     def base(nome: str, **extra):
         if nome == "XGBoost":
@@ -140,9 +143,13 @@ def testar_balanceamento(dados, melhores: dict[str, dict]) -> None:
             "pesos de classe": clone(next(est for n, est, *_ in MODELOS if n == nome)),
             "SMOTE (so treino)": ImbPipeline([("smote", SMOTE(random_state=RANDOM_STATE)),
                                               ("clf", base(nome))]),
+            "SMOTENC (so treino)": ImbPipeline([
+                ("smote", SMOTENC(categorical_features=[coluna_estacao], random_state=RANDOM_STATE)),
+                ("clf", base(nome)),
+            ]),
         }
         for estrategia, modelo in estrategias.items():
-            prefixo = "clf__" if estrategia.startswith("SMOTE") else ""
+            prefixo = "clf__" if estrategia.startswith(("SMOTE", "SMOTENC")) else ""
             modelo.set_params(**{f"{prefixo}{k}": v for k, v in params.items()})
             modelo.fit(dados.X["treino"], dados.y["treino"])
             m = metricas(dados.y["validacao"], modelo.predict(dados.X["validacao"]))

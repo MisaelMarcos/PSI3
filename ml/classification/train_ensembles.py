@@ -4,7 +4,7 @@ Usa `preprocessing.carregar_dados()` e `evaluation.avaliar_modelo()`.
 
 Rodar na raiz do repositorio:
     python ml/classification/train_ensembles.py                  # treino e avaliacao padrao
-    python ml/classification/train_ensembles.py --balanceamento  # inclui SMOTE (so treino) e relatorio
+    python ml/classification/train_ensembles.py --balanceamento  # compara pesos, SMOTE e SMOTENC
 """
 
 from __future__ import annotations
@@ -62,19 +62,21 @@ def _fmt(v: float, casas: int = 3) -> str:
 
 
 def testar_balanceamento(dados, melhores: dict[str, dict]) -> pd.DataFrame:
-    """Compara sem balanceamento x pesos de classe x SMOTE (so no treino, via imblearn.Pipeline).
+    """Compara sem balanceamento, pesos, SMOTE e SMOTENC, reamostrando apenas o treino.
 
     Usa somente a validacao (2020) para comparar estrategias (o teste 2021 nao participa).
     Salva em `results/metrics/balanceamento_ensembles.csv`.
     """
-    from imblearn.over_sampling import SMOTE
+    from imblearn.over_sampling import SMOTE, SMOTENC
     from imblearn.pipeline import Pipeline as ImbPipeline
 
-    # Confirmacao de que todas as 33 features sao numericas (SMOTE se aplica; SMOTENC nao)
+    # `estacao_chuvosa` e binaria; SMOTENC evita valores fracionarios nessa coluna.
     n_categoricas = sum(
         not pd.api.types.is_numeric_dtype(dt) for dt in dados.X["treino"].dtypes
     )
     assert n_categoricas == 0, f"Encontradas {n_categoricas} features categoricas"
+    coluna_estacao = dados.X["treino"].columns.get_loc("estacao_chuvosa")
+    assert set(dados.X["treino"]["estacao_chuvosa"].unique()) <= {0, 1}
 
     def base(nome: str):
         cls = RandomForestClassifier if nome == "Random Forest" else ExtraTreesClassifier
@@ -88,9 +90,13 @@ def testar_balanceamento(dados, melhores: dict[str, dict]) -> pd.DataFrame:
             "SMOTE (so treino)": ImbPipeline(
                 [("smote", SMOTE(random_state=RANDOM_STATE)), ("clf", base(nome))]
             ),
+            "SMOTENC (so treino)": ImbPipeline(
+                [("smote", SMOTENC(categorical_features=[coluna_estacao], random_state=RANDOM_STATE)),
+                 ("clf", base(nome))]
+            ),
         }
         for estrategia, modelo in estrategias.items():
-            prefixo = "clf__" if estrategia.startswith("SMOTE") else ""
+            prefixo = "clf__" if estrategia.startswith(("SMOTE", "SMOTENC")) else ""
             modelo.set_params(**{f"{prefixo}{k}": v for k, v in params.items()})
             modelo.fit(dados.X["treino"], dados.y["treino"])
             m_tr = metricas(dados.y["treino"], modelo.predict(dados.X["treino"]))
@@ -120,7 +126,7 @@ def testar_balanceamento(dados, melhores: dict[str, dict]) -> pd.DataFrame:
 
 
 def gerar_relatorio_ensembles(resumo: pd.DataFrame, df_bal: pd.DataFrame) -> None:
-    """Consolida balanceamento (SMOTE), overfitting, treino vs teste, erros e candidato dos ensembles."""
+    """Consolida balanceamento, overfitting, treino vs teste, erros e candidato dos ensembles."""
     et = resumo[resumo["modelo"] == "Extra Trees"].iloc[0]
     rf = resumo[resumo["modelo"] == "Random Forest"].iloc[0]
 
@@ -157,14 +163,28 @@ def gerar_relatorio_ensembles(resumo: pd.DataFrame, df_bal: pd.DataFrame) -> Non
         for r in resumo.sort_values("f1_macro_validacao", ascending=False).itertuples()
     )
 
+    def valor_balanceamento(nome: str, estrategia: str, metrica: str) -> float:
+        linha = df_bal[(df_bal["modelo"] == nome) & (df_bal["estrategia"] == estrategia)].iloc[0]
+        return linha[metrica]
+
+    analise_bal = "\n".join(
+        f"- **{nome}:** pesos de classe F1 {_fmt(valor_balanceamento(nome, 'pesos de classe', 'f1_macro_validacao'))} / "
+        f"recall Forte {_fmt(valor_balanceamento(nome, 'pesos de classe', 'recall_forte_validacao'))}; "
+        f"SMOTE {_fmt(valor_balanceamento(nome, 'SMOTE (so treino)', 'f1_macro_validacao'))} / "
+        f"{_fmt(valor_balanceamento(nome, 'SMOTE (so treino)', 'recall_forte_validacao'))}; "
+        f"SMOTENC {_fmt(valor_balanceamento(nome, 'SMOTENC (so treino)', 'f1_macro_validacao'))} / "
+        f"{_fmt(valor_balanceamento(nome, 'SMOTENC (so treino)', 'recall_forte_validacao'))} (F1 / recall Forte)."
+        for nome in ("Random Forest", "Extra Trees")
+    )
+
     texto = f"""# Análise dos Ensembles de Árvores — Random Forest e Extra Trees
 
-Este relatório documenta a avaliação complementar dos modelos do **Grupo 2** (`train_ensembles.py`): comparação de balanceamento (`SMOTE` só no treino vs. `class_weight` vs. sem balanceamento), investigação de overfitting, discussão entre treino/validação/teste, análise de erros nas classes minoritárias e definição do candidato final entre os ensembles.
+Este relatório documenta a avaliação complementar dos modelos do **Grupo 2** (`train_ensembles.py`): comparação sem balanceamento, com pesos, SMOTE e SMOTENC; investigação de overfitting, análise de erros nas classes minoritárias e candidato do grupo.
 
 ## 1. SMOTE / SMOTENC e Balanceamento Aplicado Apenas ao Treino
 
-- **SMOTE vs. SMOTENC:** todas as 33 variáveis de `FEATURES_CLASSIFICACAO` são numéricas (0 variáveis categóricas). Portanto, **SMOTE** é o método aplicável e **SMOTENC não se aplica** ao conjunto.
-- **Prevenção de vazamento:** o `SMOTE` é encapsulado em `imblearn.pipeline.Pipeline`, garantindo que amostras sintéticas sejam geradas **exclusivamente no treino (2018–2019)**. Validação (2020) e teste (2021) permanecem 100% originais.
+- **SMOTE e SMOTENC:** as 33 features são numéricas no DataFrame, mas `estacao_chuvosa` representa uma categoria binária 0/1. O SMOTE padrão pode interpolá-la e criar valores fracionários; o SMOTENC recebe essa coluna como categórica e preserva seus valores.
+- **Prevenção de vazamento:** SMOTE e SMOTENC ficam em `imblearn.pipeline.Pipeline`; amostras sintéticas são criadas apenas no treino (2018–2019). Validação (2020) e teste (2021) permanecem originais.
 
 | Modelo | Estratégia | F1 macro treino | F1 macro val (2020) | Gap (Tr–Val) | Recall Moderada (val) | Recall Forte (val) | Precisão Forte (val) |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -172,8 +192,9 @@ Este relatório documenta a avaliação complementar dos modelos do **Grupo 2** 
 
 **Leitura do balanceamento:**
 - **Sem balanceamento**, ambos os ensembles praticamente ignoram a classe minoritária `Forte` na validação.
-- **`pesos de classe` (`class_weight="balanced"`)** entregou o melhor equilíbrio entre `F1 macro`, `Recall Forte` e `Recall Moderada`, com menor overfitting que o `SMOTE` — resultado consistente com o observado nos modelos de boosting (`balanceamento_boosting.csv`).
-- **`SMOTE (só treino)`** eleva marginalmente o `F1 macro` na validação (+0,002 no RF e +0,005 no ET), mas **dispara o overfitting** (`gap` salta de `0,275` para `0,421` no RF e de `0,225` para `0,385` no ET) e **derruba o `Recall Forte`** quase pela metade (`0,308 → 0,173` no RF e `0,394 → 0,250` no ET), além de piorar `Recall Moderada`. Por isso, `class_weight="balanced"` foi mantido na configuração final.
+- F1 macro / recall Forte na validação por estratégia:
+{analise_bal}
+- SMOTE padrão pode alterar a interpretação da feature binária; compare-o com SMOTENC, que mantém `estacao_chuvosa` em 0/1. A configuração principal dos ensembles continua com pesos de classe; o experimento usa hiperparâmetros fixados por modelo e serve como comparação de estratégia, não como nova busca de hiperparâmetros.
 
 ## 2. Overfitting e Diferença entre Treino (2018–2019), Validação (2020) e Teste (2021)
 

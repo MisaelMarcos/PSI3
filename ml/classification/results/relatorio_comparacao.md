@@ -15,13 +15,13 @@ Modelos incluídos: 9 (Grupo 1 — Modelos tradicionais, Grupo 2 — Ensembles d
 
 | # | Modelo | Grupo | F1 macro treino | F1 macro validação | F1 macro teste | F1 ponderado teste | Accuracy teste | Recall Forte validação | Recall Forte teste | Precision Forte teste | Tempo de treino | Tempo de predição (teste) | Overfitting (gap) | Candidato |
 |---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| 1 | LightGBM | Grupo 3 — Gradient Boosting | 0,856 | 0,408 | 0,399 | 0,654 | 0,626 | 0,144 | 0,085 | 0,188 | 2,2 s | 0,41 s | sim (0,448) | melhor F1 macro (validação) |
-| 2 | XGBoost | Grupo 3 — Gradient Boosting | 0,845 | 0,404 | 0,409 | 0,658 | 0,630 | 0,144 | 0,135 | 0,153 | 0,9 s | 0,01 s | sim (0,441) | — |
-| 3 | Extra Trees | Grupo 2 — Ensembles de árvores | 0,625 | 0,400 | 0,407 | 0,652 | 0,614 | 0,394 | 0,489 | 0,139 | 0,5 s | 0,06 s | sim (0,225) | melhor recall Forte (validação) |
+| 1 | LightGBM | Grupo 3 — Gradient Boosting | 0,856 | 0,408 | 0,399 | 0,654 | 0,626 | 0,144 | 0,085 | 0,188 | 0,9 s | 0,05 s | sim (0,448) | melhor F1 macro (validação) |
+| 2 | XGBoost | Grupo 3 — Gradient Boosting | 0,843 | 0,402 | 0,398 | 0,657 | 0,632 | 0,154 | 0,113 | 0,126 | 1,4 s | 0,01 s | sim (0,442) | — |
+| 3 | Extra Trees | Grupo 2 — Ensembles de árvores | 0,625 | 0,400 | 0,407 | 0,652 | 0,614 | 0,394 | 0,489 | 0,139 | 0,4 s | 0,06 s | sim (0,225) | melhor recall Forte (validação) |
 | 4 | Random Forest | Grupo 2 — Ensembles de árvores | 0,671 | 0,395 | 0,422 | 0,647 | 0,608 | 0,308 | 0,468 | 0,171 | 0,6 s | 0,06 s | sim (0,275) | — |
-| 5 | CatBoost | Grupo 3 — Gradient Boosting | 0,686 | 0,394 | 0,392 | 0,648 | 0,611 | 0,260 | 0,142 | 0,082 | 5,5 s | 0,01 s | sim (0,293) | — |
-| 6 | SVM | Grupo 1 — Modelos tradicionais | 0,494 | 0,362 | 0,347 | 0,594 | 0,537 | 0,327 | 0,177 | 0,048 | 14,8 s | 6,94 s | sim (0,132) | — |
-| 7 | KNN | Grupo 1 — Modelos tradicionais | 1,000 | 0,350 | 0,382 | 0,678 | 0,706 | 0,087 | 0,106 | 0,231 | 0,0 s | 0,14 s | sim (0,650) | — |
+| 5 | CatBoost | Grupo 3 — Gradient Boosting | 0,686 | 0,394 | 0,392 | 0,648 | 0,611 | 0,260 | 0,142 | 0,082 | 1,0 s | 0,00 s | sim (0,293) | — |
+| 6 | SVM | Grupo 1 — Modelos tradicionais | 0,494 | 0,362 | 0,347 | 0,594 | 0,537 | 0,327 | 0,177 | 0,048 | 10,6 s | 3,18 s | sim (0,132) | — |
+| 7 | KNN | Grupo 1 — Modelos tradicionais | 1,000 | 0,350 | 0,382 | 0,678 | 0,706 | 0,087 | 0,106 | 0,231 | 0,0 s | 0,08 s | sim (0,650) | — |
 | 8 | Logistic Regression | Grupo 1 — Modelos tradicionais | 0,373 | 0,341 | 0,307 | 0,546 | 0,479 | 0,615 | 0,766 | 0,089 | 0,4 s | 0,00 s | nao (0,033) | — |
 | 9 | Decision Tree | Grupo 1 — Modelos tradicionais | 0,388 | 0,331 | 0,345 | 0,598 | 0,542 | 0,510 | 0,631 | 0,076 | 0,1 s | 0,00 s | moderado (0,057) | — |
 
@@ -33,7 +33,7 @@ Modelos incluídos: 9 (Grupo 1 — Modelos tradicionais, Grupo 2 — Ensembles d
 - **Chuva mais intensa:** o maior recall da classe Forte na validação é do Logistic Regression (0,615; no teste, 0,766). Para um sistema de alerta, deixar passar chuva forte é o erro mais caro, por isso esse recall pesa na escolha.
 - **Falsos alarmes:** a precisão da classe Forte no teste fica entre 0,048 e 0,231. Ou seja, a maioria dos avisos de chuva forte não se confirma. Recall alto com precisão baixa é o padrão esperado com `class_weight="balanced"` numa classe de ~1,5% dos registros, e deve ser considerado na hora de definir o limiar do alerta.
 - **Generalização:** indícios de overfitting em LightGBM, XGBoost, Extra Trees, Random Forest, CatBoost, SVM, KNN, Decision Tree. A comparação validação × teste mostra se o desempenho se mantém num ano que o modelo nunca viu. Ver a coluna "Configuração" abaixo para modelos em que o gap não se aplica (KNN).
-- **Custo computacional:** o mais rápido para treinar foi o KNN (0,0 s) e o mais lento o SVM (14,8 s). Tempos medidos numa única máquina; servem para comparar ordem de grandeza.
+- **Custo computacional:** o mais rápido para treinar foi o KNN (0,0 s) e o mais lento o SVM (10,6 s). Tempos medidos numa única máquina; servem para comparar ordem de grandeza.
 
 ## Candidatos ao modelo final
 

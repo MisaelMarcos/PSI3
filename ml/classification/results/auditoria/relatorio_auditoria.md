@@ -12,7 +12,7 @@ Todas as verificações abaixo são executadas por `ml/classification/auditoria_
 | Divisao temporal sem sobreposicao | **OK** | treino (2018-01-03 a 2019-12-31) < validacao (2020-01-01 a 2020-12-31) < teste (2021-01-01 a 2021-11-12) |
 | Nenhuma feature 'contem' o alvo | **OK** | maior |Spearman| com classe_chuva_3h no treino: chuva_3h = 0.465 (limite 0.9). |
 | Nenhuma hora repetida entre treino e teste | **OK** | 0 horas em comum. |
-| Escalonamento e balanceamento so no treino | **OK** | StandardScaler e class_weight ficam dentro do Pipeline de cada modelo (train_*.py) e sao ajustados apenas em X['treino']; o SMOTE do Grupo 3 usa imblearn.Pipeline, que so reamostra no fit. |
+| Escalonamento e balanceamento so no treino | **OK** | StandardScaler e class_weight ficam dentro do Pipeline de cada modelo (train_*.py) e sao ajustados apenas em X['treino']; SMOTE e SMOTENC ficam em imblearn.Pipeline e so reamostram no fit de treino. |
 | Escolhas feitas sem olhar o teste | **OK** | hiperparametros (evaluation.avaliar_modelo) e limiares (limiar_forte.py) escolhidos so na validacao 2020. |
 
 ## Revisão da pipeline (do CSV bruto até a previsão)

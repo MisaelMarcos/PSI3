@@ -2,7 +2,7 @@
 
 ## Por que
 
-Com a regra padrão ("a classe mais provável ganha"), quase nenhum modelo prevê chuva Forte: ela é ~1,5% dos registros, então a probabilidade dela raramente é a maior. Pesos de classe e SMOTE já foram testados pelo Grupo 3 (`metrics/balanceamento_boosting.csv`) e ajudaram pouco. A alternativa é trocar a regra: **disparar o alerta quando a probabilidade passa de um limiar**, aceitando mais alarmes falsos para perder menos eventos, como a equipe decidiu.
+Com a regra padrão ("a classe mais provável ganha"), quase nenhum modelo prevê chuva Forte: ela é ~1,5% dos registros, então a probabilidade dela raramente é a maior. Pesos, SMOTE e SMOTENC foram comparados pelo Grupo 3 (`metrics/balanceamento_boosting.csv`); a regra de decisão também importa, por isso testamos **disparar o alerta quando a probabilidade passa de um limiar**, aceitando mais alarmes falsos para perder menos eventos, como a equipe decidiu.
 
 ## Como foi feito
 
@@ -21,7 +21,7 @@ Com a regra padrão ("a classe mais provável ganha"), quase nenhum modelo prev�
 | Decision Tree | 0,21 | 76% | 74% (105 de 141) | 6% | 40,3 | 7,7 | 0,13 |
 | Random Forest | 0,13 | 70% | 82% (116 de 141) | 6% | 41,8 | 9,2 | 0,22 |
 | Extra Trees | 0,16 | 70% | 84% (118 de 141) | 7% | 35,6 | 6,2 | 0,23 |
-| XGBoost | 0,02 | 74% | 79% (111 de 141) | 6% | 41,0 | 11,5 | 0,12 |
+| XGBoost | 0,02 | 72% | 80% (113 de 141) | 6% | 40,3 | 11,6 | 0,10 |
 | LightGBM | 0,01 | 71% | 75% (106 de 141) | 6% | 34,9 | 12,3 | 0,12 |
 | CatBoost | 0,08 | 72% | 75% (106 de 141) | 6% | 35,2 | 9,5 | 0,08 |
 | Persistência (regra simples) | — | 27% | 30% (42 de 141) | 30% | 2,2 | 0,5 | — |
@@ -45,7 +45,7 @@ Efeito do limiar na regra multiclasse (teste 2021):
 | Decision Tree | 63% | 74% | 0,345 | 0,308 |
 | Random Forest | 47% | 82% | 0,422 | 0,311 |
 | Extra Trees | 49% | 84% | 0,407 | 0,335 |
-| XGBoost | 13% | 79% | 0,409 | 0,319 |
+| XGBoost | 11% | 80% | 0,398 | 0,321 |
 | LightGBM | 9% | 75% | 0,399 | 0,335 |
 | CatBoost | 14% | 75% | 0,392 | 0,340 |
 
@@ -59,7 +59,7 @@ Efeito do limiar na regra multiclasse (teste 2021):
 | Decision Tree | 0,43 | 81% | 88% (565 de 640) | 17% | 63,4 | 6,9 | 0,32 |
 | Random Forest | 0,34 | 71% | 83% (529 de 640) | 21% | 44,5 | 7,7 | 0,42 |
 | Extra Trees | 0,36 | 71% | 84% (538 de 640) | 22% | 43,0 | 5,8 | 0,42 |
-| XGBoost | 0,21 | 70% | 74% (472 de 640) | 22% | 37,8 | 10,5 | 0,35 |
+| XGBoost | 0,20 | 71% | 75% (477 de 640) | 22% | 39,0 | 10,8 | 0,35 |
 | LightGBM | 0,15 | 71% | 80% (509 de 640) | 21% | 43,8 | 12,2 | 0,35 |
 | CatBoost | 0,31 | 71% | 77% (493 de 640) | 22% | 39,4 | 9,0 | 0,36 |
 | Persistência (regra simples) | — | 29% | 42% (267 de 640) | 42% | 8,4 | 1,8 | — |

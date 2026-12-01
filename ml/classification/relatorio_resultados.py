@@ -85,8 +85,6 @@ def blocos(r: dict) -> list[tuple]:
     persist = lim_f[lim_f["modelo"].str.startswith("Persist")].iloc[0]
     melhor_prec_70 = lim_f[lim_f["limiar"].notna()]["precision_teste"].max()
     bal = r["bal"]
-    bal_pesos = bal[bal["estrategia"] == "pesos de classe"]["recall_forte_validacao"]
-    bal_smote = bal[bal["estrategia"].str.startswith("SMOTE")]["recall_forte_validacao"]
     cons = r["consolidadas"].set_index("particao")
     clu = r["clu"].set_index("algoritmo")
     km = r["perfis_clu"][r["perfis_clu"]["algoritmo"] == "K-Means"]
@@ -199,7 +197,7 @@ def blocos(r: dict) -> list[tuple]:
         ("p", "Em vez de escolher sempre a faixa mais provável, o alerta passa a tocar quando a <b>probabilidade de chuva forte passa de um limiar</b>. O limiar de cada modelo foi escolhido com os dados de 2020 e conferido em 2021. A última linha mostra uma regra simples, sem modelo (\"se choveu forte nas últimas 3 horas, vai continuar\"), como referência."),
         ("table", ["Modelo", "Limiar", "Detecta chuva forte", "Precisão", "Avisos falsos por semana"], tab_limiar, [5.2, 2.0, 3.2, 2.4, 3.6]),
         ("p", "Com o limiar, todos os modelos passam a detectar a maior parte das chuvas fortes. A regra simples erra pouco, mas deixa passar 70% das chuvas fortes, porque só reage depois que a chuva já começou."),
-        ("p", "<b>Antes do limiar, testamos balancear as classes.</b> Comparamos três estratégias, sempre aplicadas só aos dados de treino: nenhuma, pesos maiores para as classes raras e SMOTE (que cria exemplos sintéticos das classes raras; o SMOTENC, versão para variáveis categóricas, não se aplica porque todas as nossas variáveis são numéricas). Os pesos de classe deram o melhor equilíbrio. O SMOTE aumentou o overfitting e reduziu a detecção de chuva forte, por isso ficou de fora. O limiar foi o que resolveu de fato."),
+        ("p", "<b>Antes do limiar, testamos quatro estratégias de balanceamento</b> em cinco modelos: nenhuma, pesos de classe, SMOTE e SMOTENC, sempre com reamostragem só no treino. Embora as 33 features estejam codificadas numericamente, <code>estacao_chuvosa</code> é binária; SMOTE pode criar valores fracionários sem significado nessa coluna. SMOTENC trata essa feature como categórica. Os resultados completos por modelo estão em <code>ml/classification/results/relatorio_investigacao_erros.md</code>. O limiar foi avaliado separadamente, escolhido na validação."),
         ("img", LIMIAR / "curva_precisao_recall_forte.png",
          "Como ler: cada linha mostra, para um modelo, a troca entre detectar mais chuvas fortes (eixo horizontal) e ter mais alertas confirmados (eixo vertical). Quanto mais alta e mais à direita a linha, melhor o modelo identifica o risco. A linha pontilhada é o acaso; a tracejada, a meta de 70% de detecção."),
         ("p", "<b>Por que a Logistic Regression:</b> é o modelo cuja linha fica mais alta no gráfico, ou seja, o que melhor distingue as horas de risco. Ela tem desempenho parecido nos dados de treino e nos de avaliação (não \"decorou\" o treino), é simples de explicar e de colocar no aplicativo. Os modelos de boosting têm F1 macro um pouco maior, mas se ajustam demais aos dados de treino e identificam pior o risco de chuva forte."),
@@ -259,6 +257,7 @@ def blocos(r: dict) -> list[tuple]:
         ("h2", "Detalhes e reprodução"),
         ("table", ["Conteúdo", "Arquivo"], [
             ["Comparação dos 9 modelos", "ml/classification/results/relatorio_comparacao.md"],
+            ["Erros por classe, desbalanceamento e balanceamento", "ml/classification/results/relatorio_investigacao_erros.md"],
             ["Limiar e alertas", "ml/classification/results/limiar_forte/relatorio_limiar.md"],
             ["Modelo final e variáveis exigidas", "ml/classification/modelo_final/README.md"],
             ["Verificação de vazamento", "ml/classification/results/auditoria/relatorio_auditoria.md"],

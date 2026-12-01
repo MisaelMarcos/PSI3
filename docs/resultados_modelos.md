@@ -88,7 +88,7 @@ Um **modelo** aprende, com exemplos do passado, a relação entre a situação a
 | Modelo | Família | Acurácia | F1 macro | Detecta chuva forte | Precisão na chuva forte |
 |---|---|---|---|---|---|
 | LightGBM | Gradient Boosting | 63% | 0,399 | 9% | 19% |
-| XGBoost | Gradient Boosting | 63% | 0,409 | 13% | 15% |
+| XGBoost | Gradient Boosting | 63% | 0,398 | 11% | 13% |
 | Extra Trees | Ensembles de árvores | 61% | 0,407 | 49% | 14% |
 | Random Forest | Ensembles de árvores | 61% | 0,422 | 47% | 17% |
 | CatBoost | Gradient Boosting | 61% | 0,392 | 14% | 8% |
@@ -152,13 +152,13 @@ Em vez de escolher sempre a faixa mais provável, o alerta passa a tocar quando 
 | Decision Tree | 0,21 | 74% | 6% | 7,7 |
 | Random Forest | 0,13 | 82% | 6% | 9,2 |
 | CatBoost | 0,08 | 75% | 6% | 9,5 |
-| XGBoost | 0,02 | 79% | 6% | 11,5 |
+| XGBoost | 0,02 | 80% | 6% | 11,6 |
 | LightGBM | 0,01 | 75% | 6% | 12,3 |
 | Persistência (regra simples, sem modelo) | — | 30% | 30% | 0,5 |
 
 Com o limiar, todos os modelos passam a detectar a maior parte das chuvas fortes. A regra simples erra pouco, mas deixa passar 70% das chuvas fortes, porque só reage depois que a chuva já começou.
 
-**Antes do limiar, testamos balancear as classes.** Comparamos três estratégias, sempre aplicadas só aos dados de treino: nenhuma, pesos maiores para as classes raras e SMOTE (que cria exemplos sintéticos das classes raras; o SMOTENC, versão para variáveis categóricas, não se aplica porque todas as nossas variáveis são numéricas). Os pesos de classe deram o melhor equilíbrio. O SMOTE aumentou o overfitting e reduziu a detecção de chuva forte, por isso ficou de fora. O limiar foi o que resolveu de fato.
+**Antes do limiar, testamos quatro estratégias de balanceamento** em cinco modelos: nenhuma, pesos de classe, SMOTE e SMOTENC, sempre com reamostragem só no treino. Embora as 33 features estejam codificadas numericamente, `estacao_chuvosa` é binária; SMOTE pode criar valores fracionários sem significado nessa coluna. SMOTENC trata essa feature como categórica. Os resultados completos por modelo estão em `ml/classification/results/relatorio_investigacao_erros.md`. O limiar foi avaliado separadamente, escolhido na validação.
 
 ![Como ler: cada linha mostra, para um modelo, a troca entre detectar mais chuvas fortes (eixo horizontal) e ter mais alertas confirmados (eixo vertical). Quanto mais alta e mais à direita a linha, melhor o modelo identifica o risco. A linha pontilhada é o acaso; a tracejada, a meta de 70% de detecção.](../ml/classification/results/limiar_forte/curva_precisao_recall_forte.png)
 
@@ -255,6 +255,7 @@ Análise completa, com as 10 variáveis mais importantes e três horas de 2021 e
 | Conteúdo | Arquivo |
 |---|---|
 | Comparação dos 9 modelos | ml/classification/results/relatorio_comparacao.md |
+| Erros por classe, desbalanceamento e balanceamento | ml/classification/results/relatorio_investigacao_erros.md |
 | Limiar e alertas | ml/classification/results/limiar_forte/relatorio_limiar.md |
 | Modelo final e variáveis exigidas | ml/classification/modelo_final/README.md |
 | Verificação de vazamento | ml/classification/results/auditoria/relatorio_auditoria.md |

@@ -1,31 +1,35 @@
 # Análise dos Ensembles de Árvores — Random Forest e Extra Trees
 
-Este relatório documenta a avaliação complementar dos modelos do **Grupo 2** (`train_ensembles.py`): comparação de balanceamento (`SMOTE` só no treino vs. `class_weight` vs. sem balanceamento), investigação de overfitting, discussão entre treino/validação/teste, análise de erros nas classes minoritárias e definição do candidato final entre os ensembles.
+Este relatório documenta a avaliação complementar dos modelos do **Grupo 2** (`train_ensembles.py`): comparação sem balanceamento, com pesos, SMOTE e SMOTENC; investigação de overfitting, análise de erros nas classes minoritárias e candidato do grupo.
 
 ## 1. SMOTE / SMOTENC e Balanceamento Aplicado Apenas ao Treino
 
-- **SMOTE vs. SMOTENC:** todas as 33 variáveis de `FEATURES_CLASSIFICACAO` são numéricas (0 variáveis categóricas). Portanto, **SMOTE** é o método aplicável e **SMOTENC não se aplica** ao conjunto.
-- **Prevenção de vazamento:** o `SMOTE` é encapsulado em `imblearn.pipeline.Pipeline`, garantindo que amostras sintéticas sejam geradas **exclusivamente no treino (2018–2019)**. Validação (2020) e teste (2021) permanecem 100% originais.
+- **SMOTE e SMOTENC:** as 33 features são numéricas no DataFrame, mas `estacao_chuvosa` representa uma categoria binária 0/1. O SMOTE padrão pode interpolá-la e criar valores fracionários; o SMOTENC recebe essa coluna como categórica e preserva seus valores.
+- **Prevenção de vazamento:** SMOTE e SMOTENC ficam em `imblearn.pipeline.Pipeline`; amostras sintéticas são criadas apenas no treino (2018–2019). Validação (2020) e teste (2021) permanecem originais.
 
 | Modelo | Estratégia | F1 macro treino | F1 macro val (2020) | Gap (Tr–Val) | Recall Moderada (val) | Recall Forte (val) | Precisão Forte (val) |
 |---|---|---:|---:|---:|---:|---:|---:|
 | Random Forest | sem balanceamento | 0,506 | 0,331 | 0,175 | 0,047 | 0,010 | 0,200 |
 | Random Forest | pesos de classe | 0,671 | 0,395 | 0,275 | 0,362 | 0,308 | 0,118 |
-| Random Forest | SMOTE (so treino) | 0,818 | 0,397 | 0,421 | 0,259 | 0,173 | 0,130 |
+| Random Forest | SMOTE (so treino) | 0,818 | 0,401 | 0,417 | 0,273 | 0,163 | 0,126 |
+| Random Forest | SMOTENC (so treino) | 0,814 | 0,402 | 0,412 | 0,278 | 0,173 | 0,137 |
 | Extra Trees | sem balanceamento | 0,424 | 0,297 | 0,127 | 0,005 | 0,000 | 0,000 |
 | Extra Trees | pesos de classe | 0,625 | 0,400 | 0,225 | 0,372 | 0,394 | 0,108 |
-| Extra Trees | SMOTE (so treino) | 0,791 | 0,405 | 0,385 | 0,337 | 0,250 | 0,122 |
+| Extra Trees | SMOTE (so treino) | 0,790 | 0,406 | 0,384 | 0,337 | 0,250 | 0,127 |
+| Extra Trees | SMOTENC (so treino) | 0,774 | 0,408 | 0,366 | 0,347 | 0,250 | 0,125 |
 
 **Leitura do balanceamento:**
 - **Sem balanceamento**, ambos os ensembles praticamente ignoram a classe minoritária `Forte` na validação.
-- **`pesos de classe` (`class_weight="balanced"`)** entregou o melhor equilíbrio entre `F1 macro`, `Recall Forte` e `Recall Moderada`, com menor overfitting que o `SMOTE` — resultado consistente com o observado nos modelos de boosting (`balanceamento_boosting.csv`).
-- **`SMOTE (só treino)`** eleva marginalmente o `F1 macro` na validação (+0,002 no RF e +0,005 no ET), mas **dispara o overfitting** (`gap` salta de `0,275` para `0,421` no RF e de `0,225` para `0,385` no ET) e **derruba o `Recall Forte`** quase pela metade (`0,308 → 0,173` no RF e `0,394 → 0,250` no ET), além de piorar `Recall Moderada`. Por isso, `class_weight="balanced"` foi mantido na configuração final.
+- F1 macro / recall Forte na validação por estratégia:
+- **Random Forest:** pesos de classe F1 0,395 / recall Forte 0,308; SMOTE 0,401 / 0,163; SMOTENC 0,402 / 0,173 (F1 / recall Forte).
+- **Extra Trees:** pesos de classe F1 0,400 / recall Forte 0,394; SMOTE 0,406 / 0,250; SMOTENC 0,408 / 0,250 (F1 / recall Forte).
+- SMOTE padrão pode alterar a interpretação da feature binária; compare-o com SMOTENC, que mantém `estacao_chuvosa` em 0/1. A configuração principal dos ensembles continua com pesos de classe; o experimento usa hiperparâmetros fixados por modelo e serve como comparação de estratégia, não como nova busca de hiperparâmetros.
 
 ## 2. Overfitting e Diferença entre Treino (2018–2019), Validação (2020) e Teste (2021)
 
 | Modelo | Hiperparâmetros (val) | F1 macro treino | F1 macro val | F1 macro teste | Gap Tr–Val (overfit) | Recall Forte val | Recall Forte teste | Precisão Forte teste | Tempo treino |
 |---|---|---:|---:|---:|---|---:|---:|---:|---:|
-| Extra Trees | `{"max_depth": null, "min_samples_leaf": 10}` | 0,625 | 0,400 | 0,407 | 0,225 (sim) | 0,394 | 0,489 | 0,139 | 0,42 s |
+| Extra Trees | `{"max_depth": null, "min_samples_leaf": 10}` | 0,625 | 0,400 | 0,407 | 0,225 (sim) | 0,394 | 0,489 | 0,139 | 0,43 s |
 | Random Forest | `{"max_depth": 16, "min_samples_leaf": 10}` | 0,671 | 0,395 | 0,422 | 0,275 (sim) | 0,308 | 0,468 | 0,171 | 0,58 s |
 
 **Discussão treino × validação × teste e overfitting:**
@@ -42,7 +46,7 @@ Os falsos negativos críticos (chuva forte prevista como `Sem chuva`) são baixo
 ## 4. Modelo Candidato Final dos Ensembles
 
 - **Candidato final do Grupo 2 (escolhido exclusivamente na validação 2020):** **`Extra Trees`** (`max_depth=None, min_samples_leaf=10, n_estimators=300, class_weight="balanced"`).
-- **Justificativa:** superou o `Random Forest` na validação tanto em `F1 macro` (`0,400` vs. `0,395`) quanto em `Recall Forte` (`0,394` vs. `0,308`), com menor gap de overfitting (`0,225` vs. `0,275`) e treino mais rápido (`0,42 s`).
+- **Justificativa:** superou o `Random Forest` na validação tanto em `F1 macro` (`0,400` vs. `0,395`) quanto em `Recall Forte` (`0,394` vs. `0,308`), com menor gap de overfitting (`0,225` vs. `0,275`) e treino mais rápido (`0,43 s`).
 - **Papel do `Random Forest`:** ficou como excelente alternativa (maior `F1 macro` no teste: `0,422`, e maior `Precisão Forte`: `0,171`), sendo uma opção válida caso se priorize reduzir falsos alarmes.
 
 ## Arquivos

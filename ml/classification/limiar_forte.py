@@ -248,7 +248,7 @@ def _relatorio(df: pd.DataFrame, recomendados: dict, horas_teste: int, trocas: p
 
 ## Por que
 
-Com a regra padrão ("a classe mais provável ganha"), quase nenhum modelo prevê chuva Forte: ela é ~1,5% dos registros, então a probabilidade dela raramente é a maior. Pesos de classe e SMOTE já foram testados pelo Grupo 3 (`metrics/balanceamento_boosting.csv`) e ajudaram pouco. A alternativa é trocar a regra: **disparar o alerta quando a probabilidade passa de um limiar**, aceitando mais alarmes falsos para perder menos eventos, como a equipe decidiu.
+Com a regra padrão ("a classe mais provável ganha"), quase nenhum modelo prevê chuva Forte: ela é ~1,5% dos registros, então a probabilidade dela raramente é a maior. Pesos, SMOTE e SMOTENC foram comparados pelo Grupo 3 (`metrics/balanceamento_boosting.csv`); a regra de decisão também importa, por isso testamos **disparar o alerta quando a probabilidade passa de um limiar**, aceitando mais alarmes falsos para perder menos eventos, como a equipe decidiu.
 
 ## Como foi feito
 

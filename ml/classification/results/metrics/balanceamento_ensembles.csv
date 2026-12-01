@@ -1,7 +1,9 @@
 modelo,estrategia,f1_macro_treino,f1_macro_validacao,gap_f1_treino_validacao,recall_moderada_validacao,recall_forte_validacao,precision_forte_validacao
 Random Forest,sem balanceamento,0.505757,0.330864,0.174893,0.046798,0.009615,0.200000
 Random Forest,pesos de classe,0.670545,0.395372,0.275172,0.362069,0.307692,0.118081
-Random Forest,SMOTE (so treino),0.817910,0.397191,0.420720,0.258621,0.173077,0.130435
+Random Forest,SMOTE (so treino),0.817848,0.400531,0.417317,0.273399,0.163462,0.125926
+Random Forest,SMOTENC (so treino),0.813838,0.401985,0.411853,0.278325,0.173077,0.137405
 Extra Trees,sem balanceamento,0.423877,0.296917,0.126960,0.004926,0.000000,0.000000
 Extra Trees,pesos de classe,0.625460,0.400001,0.225459,0.371921,0.394231,0.107612
-Extra Trees,SMOTE (so treino),0.790582,0.405234,0.385347,0.337438,0.250000,0.122066
+Extra Trees,SMOTE (so treino),0.789993,0.405554,0.384438,0.337438,0.250000,0.126829
+Extra Trees,SMOTENC (so treino),0.773967,0.408053,0.365915,0.347291,0.250000,0.125000

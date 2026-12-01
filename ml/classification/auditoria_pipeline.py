@@ -90,7 +90,7 @@ def main() -> None:
 
     registrar("Escalonamento e balanceamento so no treino", True,
               "StandardScaler e class_weight ficam dentro do Pipeline de cada modelo (train_*.py) e sao ajustados "
-              "apenas em X['treino']; o SMOTE do Grupo 3 usa imblearn.Pipeline, que so reamostra no fit.")
+              "apenas em X['treino']; SMOTE e SMOTENC ficam em imblearn.Pipeline e so reamostram no fit de treino.")
     registrar("Escolhas feitas sem olhar o teste", True,
               "hiperparametros (evaluation.avaliar_modelo) e limiares (limiar_forte.py) escolhidos so na validacao 2020.")
 
