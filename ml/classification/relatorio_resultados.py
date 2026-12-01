@@ -63,8 +63,16 @@ def coletar() -> dict:
             "perfis_clu": pd.read_csv(ROOT / "reports" / "comparacao_clustering" / "perfis_grupos.csv"),
             "classes": pd.read_csv(ROOT / "reports" / "target_classificacao" / "distribuicao_classes.csv"),
             "n_horas": int(pd.read_csv(ROOT / "reports" / "kmeans_recife" / "distribuicao_clusters.csv")["registros"].sum()),
+            "shap_top": pd.read_csv(RESULTS_DIR / "shap" / "importancia_features.csv"),
+            "shap_grupos": pd.read_csv(RESULTS_DIR / "shap" / "importancia_grupos.csv"),
             "sempre_sem_chuva": (y == 0).mean(), "horas_forte_pct": (y == 3).mean(), "n_teste": len(y),
             "consolidadas": pd.read_csv(MODELO_FINAL / "metricas_consolidadas.csv")}
+
+
+def _shap_pesos_forte() -> dict:
+    """Peso de cada grupo de variaveis nas horas que antecedem chuva forte (mesma conta de shap_modelo_final)."""
+    from shap_modelo_final import calcular, estatisticas
+    return estatisticas(calcular())["pesos_forte"]
 
 
 def blocos(r: dict) -> list[tuple]:
@@ -105,6 +113,7 @@ def blocos(r: dict) -> list[tuple]:
                  num(cons.loc[p, "forte_avisos_falsos_semana"], 1), pct(cons.loc[p, "moderada_ou_forte_recall"]),
                  num(cons.loc[p, "moderada_ou_forte_avisos_falsos_semana"], 1)] for p in cons.index]
     REP = ROOT / "reports"
+    shap_forte = _shap_pesos_forte()
 
     return [
         ("h1", "Previsão de chuva em Recife: como chegamos ao modelo final"),
@@ -197,13 +206,27 @@ def blocos(r: dict) -> list[tuple]:
         ("p", "<b>Equilíbrio entre detectar e alarmar.</b> A meta de detecção pode ser ajustada. Detectar menos chuvas fortes reduz os avisos falsos:"),
         ("table", ["Meta de detecção (2020)", "Limiar", "Detecta em 2021", "Precisão", "Avisos falsos por semana"], tab_metas, [4.4, 2.2, 3.4, 2.6, 3.6]),
         ("p", f"<b>Uso no aplicativo.</b> Em 2021 o alerta de chuva forte ficou ativo em {pct(a_f['horas_com_alerta'])} das horas e o de chuva moderada ou forte em {pct(a_m['horas_com_alerta'])}. Por isso o alerta deve ser apresentado como um nível de risco, e não como uma notificação a cada hora."),
-        ("h2", "11. Garantias de qualidade"),
+        ("h2", "11. Por que o modelo decide assim (SHAP)"),
+        ("p", "Usamos <b>SHAP</b> para explicar cada previsão: para cada hora, ele divide a decisão do modelo entre as variáveis e mostra quanto cada uma aumentou ou reduziu o risco de chuva forte. Aplicamos ao modelo exatamente como ele é usado no aplicativo, explicando as horas de 2021."),
+        ("table", ["Grupo de variáveis", "Peso no risco de chuva forte (todas as horas)", "Peso nas horas antes de chuva forte"],
+         [[g.grupo, pct(g.forte_pct / 100), pct(shap_forte[g.grupo] / 100)] for g in r["shap_grupos"].itertuples()], [6.4, 5.2, 5.2]),
+        ("img", RESULTS_DIR / "shap" / "figuras" / "beeswarm_forte.png",
+         "Como ler: cada ponto é uma hora de 2021; à direita, a variável aumentou o risco de chuva forte; à esquerda, reduziu. A cor indica se o valor da variável era alto (vermelho) ou baixo (azul)."),
+        ("bullets", [
+            f"<b>Ar saturado de vapor é a condição de base:</b> ponto de orvalho e umidade altos são as variáveis de maior impacto médio (as de umidade somam {pct(r['shap_grupos'].set_index('grupo').loc['Umidade e saturação', 'forte_pct'] / 100)} do impacto).",
+            f"<b>Durante um temporal, a chuva recente decide:</b> nas horas antes de chuva forte, ela passa a ser o grupo mais importante ({pct(shap_forte['Chuva recente'] / 100)}).",
+            "<b>Época do ano e hora do dia modulam o risco:</b> a quadra chuvosa (abril a julho) e a noite/madrugada aumentam a chance de chuva forte.",
+            "<b>Muitos alarmes falsos são quase acertos:</b> na maioria deles choveu, só que menos de 10 mm em 3 horas.",
+            "<b>O ponto fraco são as chuvas que começam de repente:</b> metade das chuvas fortes sem alerta não tinha chuva nas horas anteriores; a estação só via ar úmido.",
+        ]),
+        ("p", "Análise completa, com as 10 variáveis mais importantes e três horas de 2021 explicadas uma a uma, em <code>ml/classification/results/shap/relatorio_shap.md</code>."),
+        ("h2", "12. Garantias de qualidade"),
         ("bullets", [
             "<b>Sem vazamento de informação do futuro:</b> recalculamos as variáveis usando só os dados até a hora da previsão e elas deram exatamente o mesmo valor; ao todo, 8 verificações automáticas.",
             "<b>Avaliação honesta:</b> os dados de 2021 não participaram de nenhuma escolha; foram usados uma única vez, no fim.",
             "<b>Reprodutível:</b> as versões das bibliotecas são fixas, e todo o projeto foi executado do zero, reproduzindo os mesmos números.",
         ]),
-        ("h2", "12. Limitações"),
+        ("h2", "13. Limitações"),
         ("bullets", [
             "Uma única estação: o modelo não vê a chuva se aproximando de outras regiões.",
             "Cerca de um aviso falso por dia no alerta de chuva forte.",
@@ -233,6 +256,7 @@ def blocos(r: dict) -> list[tuple]:
             ["Verificação de vazamento", "ml/classification/results/auditoria/relatorio_auditoria.md"],
             ["Definição do que prever", "reports/target_classificacao/relatorio.md"],
             ["Comparação da clusterização", "reports/comparacao_clustering/relatorio.md"],
+            ["Explicabilidade (SHAP)", "ml/classification/results/shap/relatorio_shap.md"],
         ], [6.0, 11.4]),
         ("p", "Para reproduzir os resultados e este documento, na raiz do repositório: <code>pip install -r requirements.txt</code> e depois <code>python ml/classification/relatorio_resultados.py</code>."),
     ]

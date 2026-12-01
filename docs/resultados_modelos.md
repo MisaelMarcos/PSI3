@@ -185,13 +185,37 @@ O desempenho é parecido nos anos de treino e de ajuste, e se mantém em 2021, o
 
 **Uso no aplicativo.** Em 2021 o alerta de chuva forte ficou ativo em 24% das horas e o de chuva moderada ou forte em 42%. Por isso o alerta deve ser apresentado como um nível de risco, e não como uma notificação a cada hora.
 
-## 11. Garantias de qualidade
+## 11. Por que o modelo decide assim (SHAP)
+
+Usamos **SHAP** para explicar cada previsão: para cada hora, ele divide a decisão do modelo entre as variáveis e mostra quanto cada uma aumentou ou reduziu o risco de chuva forte. Aplicamos ao modelo exatamente como ele é usado no aplicativo, explicando as horas de 2021.
+
+| Grupo de variáveis | Peso no risco de chuva forte (todas as horas) | Peso nas horas antes de chuva forte |
+|---|---|---|
+| Umidade e saturação | 48% | 36% |
+| Hora do dia e época do ano | 17% | 9% |
+| Chuva recente | 14% | 46% |
+| Pressão | 12% | 6% |
+| Temperatura | 9% | 3% |
+
+![Como ler: cada ponto é uma hora de 2021; à direita, a variável aumentou o risco de chuva forte; à esquerda, reduziu. A cor indica se o valor da variável era alto (vermelho) ou baixo (azul).](../ml/classification/results/shap/figuras/beeswarm_forte.png)
+
+*Como ler: cada ponto é uma hora de 2021; à direita, a variável aumentou o risco de chuva forte; à esquerda, reduziu. A cor indica se o valor da variável era alto (vermelho) ou baixo (azul).*
+
+- **Ar saturado de vapor é a condição de base:** ponto de orvalho e umidade altos são as variáveis de maior impacto médio (as de umidade somam 48% do impacto).
+- **Durante um temporal, a chuva recente decide:** nas horas antes de chuva forte, ela passa a ser o grupo mais importante (46%).
+- **Época do ano e hora do dia modulam o risco:** a quadra chuvosa (abril a julho) e a noite/madrugada aumentam a chance de chuva forte.
+- **Muitos alarmes falsos são quase acertos:** na maioria deles choveu, só que menos de 10 mm em 3 horas.
+- **O ponto fraco são as chuvas que começam de repente:** metade das chuvas fortes sem alerta não tinha chuva nas horas anteriores; a estação só via ar úmido.
+
+Análise completa, com as 10 variáveis mais importantes e três horas de 2021 explicadas uma a uma, em `ml/classification/results/shap/relatorio_shap.md`.
+
+## 12. Garantias de qualidade
 
 - **Sem vazamento de informação do futuro:** recalculamos as variáveis usando só os dados até a hora da previsão e elas deram exatamente o mesmo valor; ao todo, 8 verificações automáticas.
 - **Avaliação honesta:** os dados de 2021 não participaram de nenhuma escolha; foram usados uma única vez, no fim.
 - **Reprodutível:** as versões das bibliotecas são fixas, e todo o projeto foi executado do zero, reproduzindo os mesmos números.
 
-## 12. Limitações
+## 13. Limitações
 
 - Uma única estação: o modelo não vê a chuva se aproximando de outras regiões.
 - Cerca de um aviso falso por dia no alerta de chuva forte.
@@ -225,5 +249,6 @@ O desempenho é parecido nos anos de treino e de ajuste, e se mantém em 2021, o
 | Verificação de vazamento | ml/classification/results/auditoria/relatorio_auditoria.md |
 | Definição do que prever | reports/target_classificacao/relatorio.md |
 | Comparação da clusterização | reports/comparacao_clustering/relatorio.md |
+| Explicabilidade (SHAP) | ml/classification/results/shap/relatorio_shap.md |
 
 Para reproduzir os resultados e este documento, na raiz do repositório: `pip install -r requirements.txt` e depois `python ml/classification/relatorio_resultados.py`.
