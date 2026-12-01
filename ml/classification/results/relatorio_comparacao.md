@@ -16,7 +16,7 @@ Modelos incluídos: 9 (Grupo 1 — Modelos tradicionais, Grupo 2 — Ensembles d
 | # | Modelo | Grupo | F1 macro treino | F1 macro validação | F1 macro teste | F1 ponderado teste | Accuracy teste | Recall Forte validação | Recall Forte teste | Precision Forte teste | Tempo de treino | Tempo de predição (teste) | Overfitting (gap) | Candidato |
 |---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
 | 1 | LightGBM | Grupo 3 — Gradient Boosting | 0,856 | 0,408 | 0,399 | 0,654 | 0,626 | 0,144 | 0,085 | 0,188 | 2,2 s | 0,41 s | sim (0,448) | melhor F1 macro (validação) |
-| 2 | XGBoost | Grupo 3 — Gradient Boosting | 0,843 | 0,402 | 0,398 | 0,657 | 0,632 | 0,154 | 0,113 | 0,126 | 2,6 s | 0,09 s | sim (0,442) | — |
+| 2 | XGBoost | Grupo 3 — Gradient Boosting | 0,845 | 0,404 | 0,409 | 0,658 | 0,630 | 0,144 | 0,135 | 0,153 | 0,9 s | 0,01 s | sim (0,441) | — |
 | 3 | Extra Trees | Grupo 2 — Ensembles de árvores | 0,625 | 0,400 | 0,407 | 0,652 | 0,614 | 0,394 | 0,489 | 0,139 | 0,5 s | 0,06 s | sim (0,225) | melhor recall Forte (validação) |
 | 4 | Random Forest | Grupo 2 — Ensembles de árvores | 0,671 | 0,395 | 0,422 | 0,647 | 0,608 | 0,308 | 0,468 | 0,171 | 0,6 s | 0,06 s | sim (0,275) | — |
 | 5 | CatBoost | Grupo 3 — Gradient Boosting | 0,686 | 0,394 | 0,392 | 0,648 | 0,611 | 0,260 | 0,142 | 0,082 | 5,5 s | 0,01 s | sim (0,293) | — |
@@ -47,7 +47,7 @@ A decisão final sai depois que os Grupos 2 e 3 adicionarem os resultados de ens
 | Modelo | Hiperparâmetros escolhidos | Configuração |
 |---|---|---|
 | LightGBM | `num_leaves=15, learning_rate=0.1, min_child_samples=50` | Sem escalonamento; class_weight='balanced'; n_estimators=300, subsample=0.8, colsample_bytree=0.8. Reavaliado com o mesmo protocolo dos demais (o notebook LightGBM.ipynb usa outro alvo e split, portanto nao e comparavel). |
-| XGBoost | `max_depth=5, learning_rate=0.1, min_child_weight=1` | Sem escalonamento; pesos de amostra balanceados (so treino); n_estimators=300, subsample=0.8, colsample_bytree=0.8. |
+| XGBoost | `max_depth=5, learning_rate=0.1, min_child_weight=1` | Sem escalonamento; subsample=0.8, colsample_bytree=0.8. |
 | Extra Trees | `max_depth=None, min_samples_leaf=10` | Sem escalonamento (cortes aleatorios); n_estimators=300, class_weight='balanced'. |
 | Random Forest | `max_depth=16, min_samples_leaf=10` | Sem escalonamento (ensemble de arvores); n_estimators=300, class_weight='balanced'. |
 | CatBoost | `depth=6, learning_rate=0.1` | Sem escalonamento; auto_class_weights='Balanced'; iterations=300. |
