@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.feature_selection import f_classif
 from sklearn.pipeline import Pipeline
@@ -481,14 +482,20 @@ def separar_matrizes_modelo(
 
 def ajustar_clusters_regimes(
     df: pd.DataFrame,
-    n_clusters: int = 3,
+    n_clusters: int = 5,
     random_state: int = RANDOM_STATE,
 ) -> tuple[pd.DataFrame, Pipeline, pd.DataFrame]:
-    """Ajusta StandardScaler + KMeans (sem chuva) e ordena clusters por temperatura."""
+    """Reproduz o K-Means final de `ml/experimento_kmeans.py` (sem chuva).
+
+    StandardScaler + PCA (>= 95% da variancia) + KMeans(K=5, n_init=10); clusters
+    numerados pela temperatura media crescente, como em `reports/kmeans_recife`
+    (0 = Fresco e muito umido ... 4 = Muito quente e mais seco).
+    """
     _, X_cluster, _ = separar_matrizes_modelo(df, modo="clustering")
     pipeline = Pipeline(
         [
             ("scaler", StandardScaler()),
+            ("pca", PCA(n_components=0.95, svd_solver="full")),
             (
                 "kmeans",
                 KMeans(
@@ -506,7 +513,7 @@ def ajustar_clusters_regimes(
     ordem_temp = (
         out.groupby("_cluster_raw")["temp_c"]
         .mean()
-        .sort_values(ascending=False)
+        .sort_values(ascending=True)
         .index
     )
     mapa = {int(antigo): int(novo) for novo, antigo in enumerate(ordem_temp)}

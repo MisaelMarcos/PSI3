@@ -1,6 +1,6 @@
 {
-  "gerado_em": "2026-11-22T01:56:50.874139+00:00",
-  "csv_bruto": "dados/df_recife_datetime.csv",
+  "gerado_em": "2026-12-01T02:15:32.698102+00:00",
+  "csv_bruto": "dados\\df_recife_datetime.csv",
   "n_registros": 33371,
   "features_candidatas_count": 29,
   "features_candidatas": [
@@ -187,31 +187,49 @@
   "n_pares_redundantes_abs_r_070": 52,
   "perfil_clusters": {
     "0": {
-      "horas": 11552,
-      "pressao_media": 1012.192,
-      "temp_media": 28.88,
-      "orvalho_medio": 21.183,
-      "umidade_media": 63.595,
-      "pct_horas_chuva": 2.32,
-      "chuva_acumulada_mm": 148.4
+      "horas": 7202,
+      "pressao_media": 1014.987,
+      "temp_media": 22.735,
+      "orvalho_medio": 20.792,
+      "umidade_media": 89.121,
+      "pct_horas_chuva": 26.229,
+      "chuva_acumulada_mm": 2775.6
     },
     "1": {
-      "horas": 11409,
-      "pressao_media": 1011.649,
-      "temp_media": 25.252,
-      "orvalho_medio": 22.462,
-      "umidade_media": 84.913,
-      "pct_horas_chuva": 17.661,
-      "chuva_acumulada_mm": 4180.0
+      "horas": 7600,
+      "pressao_media": 1011.858,
+      "temp_media": 25.061,
+      "orvalho_medio": 22.866,
+      "umidade_media": 87.892,
+      "pct_horas_chuva": 23.474,
+      "chuva_acumulada_mm": 3992.4
     },
     "2": {
-      "horas": 10410,
-      "pressao_media": 1014.808,
-      "temp_media": 23.463,
-      "orvalho_medio": 20.823,
-      "umidade_media": 85.663,
-      "pct_horas_chuva": 21.547,
-      "chuva_acumulada_mm": 3178.2
+      "horas": 6245,
+      "pressao_media": 1011.937,
+      "temp_media": 25.432,
+      "orvalho_medio": 21.377,
+      "umidade_media": 78.644,
+      "pct_horas_chuva": 7.046,
+      "chuva_acumulada_mm": 496.4
+    },
+    "3": {
+      "horas": 5566,
+      "pressao_media": 1014.443,
+      "temp_media": 27.288,
+      "orvalho_medio": 20.543,
+      "umidade_media": 67.09,
+      "pct_horas_chuva": 4.653,
+      "chuva_acumulada_mm": 156.6
+    },
+    "4": {
+      "horas": 6758,
+      "pressao_media": 1011.085,
+      "temp_media": 29.754,
+      "orvalho_medio": 21.658,
+      "umidade_media": 62.266,
+      "pct_horas_chuva": 2.279,
+      "chuva_acumulada_mm": 85.6
     }
   },
   "shapes": {
@@ -237,12 +255,12 @@
     ]
   },
   "arquivos_gerados": {
-    "working_features_csv": "dados/df_recife_features.csv",
-    "cluster_features_csv": "dados/df_recife_cluster_features.csv",
-    "targets_csv": "dados/df_recife_alvos.csv",
-    "correlacoes_csv": "ml/outputs/correlacoes_features.csv",
-    "relevancia_csv": "ml/outputs/relevancia_features.csv",
-    "redundancia_csv": "ml/outputs/redundancia_pares.csv",
-    "auditoria_md": "ml/outputs/auditoria_features.md"
+    "working_features_csv": "dados\\df_recife_features.csv",
+    "cluster_features_csv": "dados\\df_recife_cluster_features.csv",
+    "targets_csv": "dados\\df_recife_alvos.csv",
+    "correlacoes_csv": "ml\\outputs\\correlacoes_features.csv",
+    "relevancia_csv": "ml\\outputs\\relevancia_features.csv",
+    "redundancia_csv": "ml\\outputs\\redundancia_pares.csv",
+    "auditoria_md": "ml\\outputs\\auditoria_features.md"
   }
 }
