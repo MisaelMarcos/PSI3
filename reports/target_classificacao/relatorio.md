@@ -125,7 +125,7 @@ Nenhuma feature tem |ρ| ≥ 0,9 com o target. Uma correlação assim indicaria 
 
 ## 9. Reprodutibilidade
 
-- Base: `dados/df_recife_datetime.csv` (SHA-256 `c60f196d55ac75e0e45d03284831d8c76442faba5806d09083da8656f4c8b4a1`), lida por `preparar_base(usar_open_meteo=False, filtrar_anos=False)`.
+- Base: `dados/df_recife_datetime.csv` (SHA-256 `c5eb0aa028e8ff569159a5ee83455834cebc81f51e051a165784063a8d83a2b0`), lida por `preparar_base(usar_open_meteo=False, filtrar_anos=False)`.
 - Python 3.12.7, pandas 3.1.1, scikit-learn 1.9.1, NumPy 2.5.5.
 - Para reproduzir, na raiz do repositório: `python ml/experimento_target.py`.
 

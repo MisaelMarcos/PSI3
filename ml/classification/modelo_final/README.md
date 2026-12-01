@@ -36,8 +36,8 @@ O treino e a validação têm desempenho parecido (sem overfitting relevante); o
 
 ## Versão congelada
 
-- `sha256` do modelo: `1c8eb6b68b7581b77d4e3dc413ce4ccf6e87027ee33ef4b29e568debcec5389f`. `carregar_modelo()` recusa o arquivo se ele for alterado.
-- Base de dados: `dados/df_recife_datetime.csv` (sha256 `c60f196d55ac75e0…`).
+- `sha256` do modelo: `8b046b7feeec57a2f2418c76a7f52b74661bb183aa17ddd592ea774421548032`. `carregar_modelo()` recusa o arquivo se ele for alterado.
+- Base de dados: `dados/df_recife_datetime.csv` (sha256 `c5eb0aa028e8ff56…`).
 - Gerado com scikit-learn 1.9.1, mas o JSON não depende da versão: `prever.py` refaz a conta e o script confere que as probabilidades são idênticas às do scikit-learn nas três partições.
 
 ## Como usar (API do DIA 7)

@@ -342,7 +342,7 @@
    "moderada_ou_forte_pr_auc": 0.4212
   }
  ],
- "dataset_sha256": "c60f196d55ac75e0e45d03284831d8c76442faba5806d09083da8656f4c8b4a1",
+ "dataset_sha256": "c5eb0aa028e8ff569159a5ee83455834cebc81f51e051a165784063a8d83a2b0",
  "scikit_learn_usado": "1.9.1",
- "sha256": "1c8eb6b68b7581b77d4e3dc413ce4ccf6e87027ee33ef4b29e568debcec5389f"
+ "sha256": "8b046b7feeec57a2f2418c76a7f52b74661bb183aa17ddd592ea774421548032"
 }

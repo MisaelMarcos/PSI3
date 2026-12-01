@@ -429,7 +429,8 @@ def main() -> None:
     chuvosos = df.loc[df[VARIAVEL_BASE] > 0, VARIAVEL_BASE]
     meta = {
         "dataset": str(RAW_CSV.relative_to(ROOT)).replace("\\", "/"),
-        "sha256_csv": hashlib.sha256(RAW_CSV.read_bytes()).hexdigest(),
+        # Quebras de linha normalizadas: o Git no Windows (autocrlf) troca LF por CRLF.
+        "sha256_csv": hashlib.sha256(RAW_CSV.read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
         "registros_base": len(base),
         "registros_validos": registros_validos,
         "variavel_base": VARIAVEL_BASE,

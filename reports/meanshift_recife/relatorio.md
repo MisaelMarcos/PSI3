@@ -7,7 +7,7 @@
 - Métricas calculadas pela mesma função do experimento HDBSCAN (`_evaluate_partition`): Silhouette numa amostra fixa de 5.000 registros (mesma semente), Davies–Bouldin e Calinski–Harabasz na base inteira.
 - Mean Shift com `bin_seeding=True` (sementes numa grade de lado igual ao bandwidth), `min_bin_freq=5` e `cluster_all=True` (todo registro recebe o cluster da moda mais próxima, então não há ruído).
 - O Mean Shift é determinístico com essas opções: rodar de novo dá os mesmos grupos, por isso não há avaliação de estabilidade por sementes como no K-Means.
-- Python 3.12.7, scikit-learn 1.9.1, pandas 3.1.1, NumPy 2.5.5. SHA-256 do CSV: `c60f196d55ac75e0e45d03284831d8c76442faba5806d09083da8656f4c8b4a1`.
+- Python 3.12.7, scikit-learn 1.9.1, pandas 3.1.1, NumPy 2.5.5. SHA-256 do CSV: `c5eb0aa028e8ff569159a5ee83455834cebc81f51e051a165784063a8d83a2b0`.
 
 ## Avaliação do bandwidth
 

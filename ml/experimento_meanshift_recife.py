@@ -8,6 +8,7 @@ e figuras para o artigo.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -31,7 +32,6 @@ from experimento_hdbscan_recife import (
     DBSCAN_REFS,
     _canonical_labels,
     _evaluate_partition,
-    _sha256_file,
 )
 from experimento_kmeans import _integer, _number
 from features import (
@@ -402,7 +402,8 @@ def main() -> None:
 
     meta = {
         "dataset": str(RAW_CSV.relative_to(ROOT)).replace("\\", "/"),
-        "sha256_csv": _sha256_file(RAW_CSV),
+        # Quebras de linha normalizadas: o Git no Windows (autocrlf) troca LF por CRLF.
+        "sha256_csv": hashlib.sha256(RAW_CSV.read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
         "registros": len(base),
         "periodo_inicio": str(base["datetime_utc"].min().date()),
         "periodo_fim": str(base["datetime_utc"].max().date()),

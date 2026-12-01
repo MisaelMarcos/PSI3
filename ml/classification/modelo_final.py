@@ -135,7 +135,8 @@ def main() -> None:
         "treino": {"periodo": f"{dados.datas['treino'].min():%Y-%m-%d} a {dados.datas['treino'].max():%Y-%m-%d}",
                    "registros": len(dados.y["treino"])},
         "metricas": consolidadas.round(4).to_dict(orient="records"),
-        "dataset_sha256": hashlib.sha256(RAW_CSV.read_bytes()).hexdigest(),
+        # Quebras de linha normalizadas: o Git no Windows (autocrlf) troca LF por CRLF.
+        "dataset_sha256": hashlib.sha256(RAW_CSV.read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
         "scikit_learn_usado": sklearn.__version__,
     }
     modelo["sha256"] = _hash(modelo)
