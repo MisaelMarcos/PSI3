@@ -255,7 +255,7 @@ Com a regra padrão ("a classe mais provável ganha"), quase nenhum modelo prev�
 - Cada modelo usa os hiperparâmetros já escolhidos pelo seu grupo e é ajustado só no treino (2018–2019).
 - O limiar é escolhido **só na validação (2020)**: o maior limiar que ainda detecta pelo menos {META_RECALL:.0%} dos eventos, ou seja, o que gera menos alarmes falsos com essa cobertura.
 - O teste (2021) é usado uma vez, para conferir se o limiar funciona num ano novo.
-- Custo do alerta em duas medidas: **horas de alarme falso por semana** (cada hora conta) e **avisos falsos por semana**\*, em que horas seguidas de alerta contam como um único aviso, e o aviso é falso se nenhuma dessas horas tinha evento. A segunda é o que o usuário do app realmente sentiria.
+- Custo do alerta em duas medidas: **horas de alarme falso por semana** (cada hora conta) e **avisos falsos por semana**\\*, em que horas seguidas de alerta contam como um único aviso, e o aviso é falso se nenhuma dessas horas tinha evento. A segunda é o que o usuário do app realmente sentiria.
 - PR-AUC resume a curva precisão × recall (1 = perfeito; o chute aleatório vale a proporção de eventos).
 - KNN e SVM ficaram de fora porque não fornecem probabilidades confiáveis/baratas.
 
