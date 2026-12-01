@@ -1,0 +1,5 @@
+parametros,tempo_fit_s,f1_macro_validacao,recall_forte_validacao
+"{""depth"": 4, ""learning_rate"": 0.05}",1.017759,0.373964,0.461538
+"{""depth"": 4, ""learning_rate"": 0.1}",0.750560,0.377219,0.394231
+"{""depth"": 6, ""learning_rate"": 0.05}",1.369051,0.378413,0.355769
+"{""depth"": 6, ""learning_rate"": 0.1}",1.373601,0.393757,0.259615
