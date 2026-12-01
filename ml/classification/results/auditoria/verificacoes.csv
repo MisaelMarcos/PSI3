@@ -1,0 +1,9 @@
+verificacao,resultado,detalhe
+Alvo usa so t+1..t+3 e nao cruza particoes,OK,carregar_dados() recalcula acum_fut_3h a partir de precip_mm e confere todas as janelas (assert).
+Nenhuma coluna proibida em X,OK,"33 features; 38 colunas proibidas (alvos, agregados futuros, identificadores, chuva crua) e rotulos de cluster fora de X."
+Features causais (so passado ate t),OK,40 horas sorteadas entre 2018-04-20 e 2021-10-08; as 33 features recalculadas so com dados ate t sao identicas.
+Divisao temporal sem sobreposicao,OK,treino (2018-01-03 a 2019-12-31) < validacao (2020-01-01 a 2020-12-31) < teste (2021-01-01 a 2021-11-12)
+Nenhuma feature 'contem' o alvo,OK,maior |Spearman| com classe_chuva_3h no treino: chuva_3h = 0.465 (limite 0.9).
+Nenhuma hora repetida entre treino e teste,OK,0 horas em comum.
+Escalonamento e balanceamento so no treino,OK,"StandardScaler e class_weight ficam dentro do Pipeline de cada modelo (train_*.py) e sao ajustados apenas em X['treino']; o SMOTE do Grupo 3 usa imblearn.Pipeline, que so reamostra no fit."
+Escolhas feitas sem olhar o teste,OK,hiperparametros (evaluation.avaliar_modelo) e limiares (limiar_forte.py) escolhidos so na validacao 2020.
