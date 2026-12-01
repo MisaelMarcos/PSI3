@@ -33,6 +33,7 @@ As variáveis usadas e o tratamento de cada uma estão em `ml/features.py` e `ml
 | Definição do alvo | O que exatamente vamos prever e como separar treino e teste? | `ml/experimento_target.py`, `reports/target_classificacao/` |
 | Classificação | Qual dos 9 modelos prevê melhor a chuva? | `ml/classification/` |
 | Modelo final | Qual modelo vai para o app e com qual regra de alerta? | `ml/classification/modelo_final/` |
+| Explicabilidade (SHAP) | Por que o modelo decide assim? | `ml/classification/shap_modelo_final.py`, `ml/classification/results/shap/` |
 
 ## 📈 Principais resultados
 
@@ -47,7 +48,15 @@ As variáveis usadas e o tratamento de cada uma estão em `ml/features.py` e `ml
 
 Na comparação dos 4 na mesma base (`reports/comparacao_clustering/`), o K-Means foi escolhido como agrupamento principal: maior Silhouette, cobre todas as horas e separa melhor as horas com chuva. O Mean Shift, sem receber o número de grupos, chega a regimes parecidos (ARI 0,63), o que confirma o resultado.
 
-**Previsão (classificação).** O alvo é a chuva acumulada nas próximas 3 horas, em 4 classes: sem chuva, fraca, moderada e forte (≥ 10 mm). Treinamos em 2018–2019, ajustamos em 2020 e testamos em 2021, um ano que o modelo nunca viu. Dos 9 modelos testados, os de boosting têm o maior F1 macro, mas com a regra padrão ("a classe mais provável ganha") detectam só 9–14% das chuvas fortes. A solução foi um limiar de decisão escolhido na validação.
+![Horas com chuva em cada tipo de clima](reports/comparacao_clustering/figuras/chuva_por_grupo.png)
+
+*Cada círculo é um tipo de clima encontrado por uma técnica: quanto mais à esquerda, mais fresco; quanto mais alto, mais horas com chuva; o tamanho indica quantas horas o grupo tem.*
+
+**Previsão (classificação).** O alvo é a chuva acumulada nas próximas 3 horas, em 4 classes: sem chuva, fraca, moderada e forte (≥ 10 mm). Treinamos em 2018–2019, ajustamos em 2020 e testamos em 2021, um ano que o modelo nunca viu. Dos 9 modelos testados, os de boosting têm o maior F1 macro, mas com a regra padrão ("a classe mais provável ganha") detectam só 9–14% das chuvas fortes. Pesos de classe ajudaram pouco e o SMOTE (aplicado só no treino) aumentou o overfitting. A solução foi um limiar de decisão escolhido na validação.
+
+![Comparação dos 9 modelos](ml/classification/results/figures/comparativo_modelos.png)
+
+*F1 macro em 2020 e 2021, detecção da chuva forte e tempo de treino de cada modelo.*
 
 **Modelo final: Logistic Regression com dois níveis de alerta**, resultado no teste (2021):
 
@@ -58,6 +67,16 @@ Na comparação dos 4 na mesma base (`reports/comparacao_clustering/`), o K-Mean
 
 Chuva forte acontece em menos de 2% das horas e a estação mede um único ponto, então o alerta troca precisão por cobertura: é melhor avisar a mais do que deixar passar um temporal. Os detalhes, as limitações e a verificação de vazamento de dados estão em `ml/classification/modelo_final/README.md` e `ml/classification/results/`.
 
+![Precisão × detecção da chuva forte](ml/classification/results/limiar_forte/curva_precisao_recall_forte.png)
+
+*Cada linha é um modelo: quanto mais alta e mais à direita, melhor ele identifica o risco de chuva forte. A Logistic Regression (azul) fica acima dos demais na faixa que interessa ao alerta.*
+
+**Por que o modelo decide assim (SHAP).** Umidade e vapor no ar são a base do risco (48% do impacto médio), mas nas horas que antecedem chuva forte o fator decisivo é a chuva recente (46%). A quadra chuvosa (abril a julho) e a noite/madrugada aumentam o risco. O ponto fraco são as chuvas que começam de repente, sem chuva nas horas anteriores.
+
+![Contribuição de cada variável para o risco de chuva forte](ml/classification/results/shap/figuras/beeswarm_forte.png)
+
+*Cada ponto é uma hora de 2021: à direita, a variável aumentou o risco de chuva forte; à esquerda, reduziu. A cor indica se o valor da variável era alto (vermelho) ou baixo (azul).*
+
 ## 🗂️ Estrutura
 
 ```text
@@ -66,10 +85,11 @@ ml/                       pipeline em Python: leitura, features e experimentos d
 ├── classification/       treino, avaliação e comparação dos 9 classificadores
 │   ├── modelo_final/     modelo congelado (JSON), métricas e features exigidas
 │   ├── prever.py         previsão para a API e o dashboard
-│   └── results/          métricas, matrizes de confusão, limiar e auditoria
+│   └── results/          métricas, matrizes de confusão, limiar, auditoria e SHAP
 └── outputs/              auditoria das features
 Notebooks/                análises exploratórias e notebooks de clusterização
 reports/                  relatórios e figuras de cada experimento (prontos para o artigo)
+docs/                     resultados e decisões do projeto (página e PDF)
 ```
 
 `Notebooks/antigo/` e `ml/antigo/` guardam as primeiras versões das análises, mantidas como registro.
@@ -87,11 +107,15 @@ pip install -r requirements.txt
 Cada experimento gera seus resultados de novo com um comando, na raiz do repositório:
 
 ```bash
+python ml/pca_transformacao.py                    # padronização + PCA usados na clusterização
 python ml/experimento_kmeans.py                   # clusterização K-Means
 python ml/experimento_meanshift_recife.py         # Mean Shift
+python ml/experimento_comparacao_clustering.py    # comparação dos 4 algoritmos de clusterização
 python ml/classification/train_baselines.py       # modelos da classificação (idem train_ensembles / train_boosting)
 python ml/classification/comparison.py            # tabela comparativa dos 9 modelos
 python ml/classification/modelo_final.py          # modelo final congelado
+python ml/classification/shap_modelo_final.py     # explicabilidade (SHAP)
+python ml/classification/relatorio_resultados.py  # documento de resultados (docs/)
 python ml/classification/prever.py dados/df_recife_datetime.csv   # previsão para a última hora da base
 ```
 
