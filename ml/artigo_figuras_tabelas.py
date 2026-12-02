@@ -445,9 +445,75 @@ def tabela_estratificada_alerta() -> pd.DataFrame:
     return total
 
 
+def figura_arquitetura() -> None:
+    """Diagrama da arquitetura do sistema (Figura 5). Variáveis e limiares vêm do modelo congelado."""
+    from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+
+    modelo = carregar_modelo()
+    n_vars = len(modelo["features"])
+    lim_forte = br(modelo["alertas"]["forte"]["limiar"])
+    lim_mod = br(modelo["alertas"]["moderada_ou_forte"]["limiar"])
+
+    caixas = {  # nome: (x, y, largura, altura, cor da borda, fundo, título, linhas)
+        "inmet": (0.005, 0.54, 0.205, 0.40, "#0369a1", "#f0f9ff", "Estação INMET A301",
+                  ["Recife, dados horários", "2018–2019: treino", "2020: validação", "2021: teste",
+                   "Leitura atual coletada a cada hora"]),
+        "modelo": (0.245, 0.54, 0.235, 0.40, "#0369a1", "#f0f9ff", "Modelo de chuva (Python)",
+                   [f"{n_vars} variáveis da estação", "Regressão Logística multinomial", "4 classes de chuva em 3 h",
+                    f"Alerta forte: P ≥ {lim_forte}", f"Moderada ou forte: P ≥ {lim_mod}", "JSON congelado com hash"]),
+        "api": (0.515, 0.54, 0.175, 0.40, "#0369a1", "#f0f9ff", "API (FastAPI)",
+                ["/prever/atual", "/prever/simular", "Confere o hash do", "modelo ao iniciar"]),
+        "fontes": (0.005, 0.04, 0.205, 0.42, "#0f766e", "#f0fdfa", "Fontes sobre bairros",
+                   ["Notícias: Google News,", "GDELT e Bing", "Alertas do INMET", "Defesa Civil de Pernambuco",
+                    "OpenStreetMap (Nominatim)", "Open-Meteo Elevation"]),
+        "bairros": (0.245, 0.04, 0.235, 0.42, "#0f766e", "#f0fdfa", "Pipeline de bairros",
+                    ["Acha os 94 bairros oficiais no texto", "Ocorrências e altitude por bairro", "Score de risco de 0 a 100",
+                     "(60% ocorrências, 40% baixa altitude)", "Nível baixo, médio ou alto"]),
+        "firebase": (0.515, 0.04, 0.175, 0.42, "#c2410c", "#fff7ed", "Firebase",
+                     ["Authentication:", "cadastro e login", "Firestore:", "/previsoes/atual", "/scores (94 bairros)",
+                      "/users (bairro e favoritos)"]),
+        "app": (0.735, 0.04, 0.26, 0.90, "#1e3a8a", "#eff6ff", "App AlertaChuva Recife",
+                ["React Native 0.88 · Expo SDK 58", "TypeScript · Zustand", "",
+                 "Início: chance de chuva em 3 h", "e de alagamento no bairro", "",
+                 "Seletor dos 94 bairros com GPS", "Até 3 bairros favoritos", "",
+                 "Alertas: avisos de chuva forte", "e de risco de alagamento", "Simulador de cenários",
+                 "Notificações locais"]),
+    }
+    fig = plt.figure(figsize=(12, 5.4))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+    for x, y, w, h, borda, fundo, titulo, linhas in caixas.values():
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.015",
+                                    linewidth=1.6, edgecolor=borda, facecolor=fundo))
+        ax.text(x + w / 2, y + h - 0.045, titulo, ha="center", va="top", fontsize=11, fontweight="bold", color=borda)
+        ax.plot([x + 0.02, x + w - 0.02], [y + h - 0.105] * 2, color=borda, linewidth=0.8, alpha=0.5)
+        for i, linha in enumerate(linhas):
+            ax.text(x + w / 2, y + h - 0.135 - i * 0.044, linha, ha="center", va="top", fontsize=9, color="#1e293b")
+
+    def seta(a, b, rotulo="", tracejada=False, deslocar=(0, 0.025)):
+        ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=14, linewidth=1.4,
+                                     color="#334155", linestyle="--" if tracejada else "-",
+                                     connectionstyle="arc3,rad=0" if not tracejada else "arc3,rad=-0.12"))
+        if rotulo:
+            ax.text((a[0] + b[0]) / 2 + deslocar[0], (a[1] + b[1]) / 2 + deslocar[1], rotulo, ha="center",
+                    fontsize=8.5, color="#334155", fontweight="bold")
+
+    seta((0.212, 0.74), (0.243, 0.74))
+    seta((0.482, 0.74), (0.513, 0.74))
+    seta((0.212, 0.25), (0.243, 0.25))
+    seta((0.482, 0.25), (0.513, 0.25), "sync")
+    seta((0.6025, 0.535), (0.6025, 0.465), "sync", deslocar=(0.03, -0.01))
+    seta((0.692, 0.25), (0.733, 0.25), "leitura")
+    seta((0.692, 0.80), (0.733, 0.80), "web", tracejada=True)
+    salvar_figura(fig, "arquitetura_sistema")
+
+
 def main() -> None:
     FIG.mkdir(parents=True, exist_ok=True)
     TAB.mkdir(parents=True, exist_ok=True)
+    figura_arquitetura()
     nomes = nomes_features()
     base = base_eda()
 
