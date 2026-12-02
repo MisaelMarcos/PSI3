@@ -112,9 +112,9 @@ Chuva forte acontece em menos de 2% das horas e a estação mede um único ponto
 | Classificação | Métricas dos 9 modelos, matriz de confusão, métricas por classe e o efeito do limiar do alerta | Métrica, modelo, partição e limiar |
 | Explicabilidade e simulação | SHAP global e de uma hora real de 2021, contrafactuais (quanto cada variável precisaria mudar para inverter o alerta) e simulador | Hora de 2021 e controles das variáveis |
 
-![Visão geral do dashboard](docs/prints/dashboard/01_visao_geral.jpg)
+![Visão geral do dashboard](docs/prints/dashboard/01_visao_geral.png)
 
-![Contrafactuais e simulador do dashboard](docs/prints/dashboard/11_contrafactuais_simulador.jpg)
+![Contrafactuais e simulador do dashboard](docs/prints/dashboard/11_contrafactuais_simulador.png)
 
 Os prints de todas as abas do dashboard e das telas do app (previsão por bairro, alertas e simulação de chuva forte) ficam em [`docs/prints/`](docs/prints/).
 
