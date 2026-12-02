@@ -34,8 +34,13 @@ REP = RAIZ / "reports"
 CLASSES = ["Sem chuva", "Fraca", "Moderada", "Forte"]
 CHAVES = ["sem_chuva", "fraca", "moderada", "forte"]
 MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"]
-AZUL, LARANJA = "#2b6cb0", "#dd6b20"
-CORES_CLASSE = {"Sem chuva": "#cbd5e0", "Fraca": "#90cdf4", "Moderada": AZUL, "Forte": LARANJA}
+# Paleta: azul de chuva para a informação e laranja só para o que é alerta (chuva forte).
+AZUL, LARANJA, TINTA = "#0369a1", "#ea580c", "#0f172a"
+CORES_CLASSE = {"Sem chuva": "#e2e8f0", "Fraca": "#7dd3fc", "Moderada": "#0284c7", "Forte": LARANJA}
+CORES_GRUPOS = ["#0369a1", "#0ea5e9", "#14b8a6", "#f59e0b", "#ea580c", "#64748b", "#94a3b8"]
+FONTE = "Fira Sans, Segoe UI, sans-serif"
+ANOS_CORES = {"2018": "#bae6fd", "2019": "#38bdf8", "2020": "#0284c7", "2021": "#0c4a6e"}
+px.defaults.color_discrete_sequence = CORES_GRUPOS
 PARTICAO = {"treino": "Treino (2018–2019)", "validacao": "Validação (2020)", "teste": "Teste (2021)"}
 VARIAVEIS_BOX = {"umid_pct": "Umidade relativa (%)", "orvalho_depressao": "Temperatura − ponto de orvalho (°C)",
                  "pressao_delta_3h": "Variação da pressão em 3 h (mB)", "chuva_3h": "Chuva nas últimas 3 h (mm)",
@@ -88,10 +93,19 @@ FAIXAS = BASE[BASE["particao"] == "treino"][list(SIMULAVEIS)].quantile([0.01, 0.
 
 
 def layout_fig(fig: go.Figure, altura: int = 360) -> go.Figure:
-    fig.update_yaxes(automargin=True)
-    fig.update_layout(template="simple_white", height=altura, separators=",.", margin=dict(l=10, r=10, t=40, b=10),
-                      font=dict(family="Inter, Segoe UI, sans-serif", size=13), legend_title_text="")
+    fig.update_yaxes(automargin=True, gridcolor="#eef2f6", zeroline=False, linecolor="#cbd5e1", ticks="")
+    fig.update_xaxes(gridcolor="#eef2f6", zeroline=False, linecolor="#cbd5e1", ticks="")
+    fig.update_layout(template="simple_white", height=altura, separators=",.", margin=dict(l=8, r=8, t=48, b=8),
+                      font=dict(family=FONTE, size=13, color="#334155"), legend_title_text="",
+                      title=dict(font=dict(family=FONTE, size=15, color=TINTA), x=0, xanchor="left", y=0.97),
+                      paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", colorway=CORES_GRUPOS,
+                      hoverlabel=dict(font_family=FONTE, bgcolor="white", bordercolor="#cbd5e1"))
     return fig
+
+
+def grafico(id_: str) -> html.Div:
+    """Gráfico dentro de um cartão, sem a barra de ferramentas do Plotly."""
+    return html.Div(dcc.Graph(id=id_, config={"displayModeBar": False}), className="card")
 
 
 def cartao(titulo: str, valor: str, nota: str) -> html.Div:
@@ -102,9 +116,12 @@ def cartao(titulo: str, valor: str, nota: str) -> html.Div:
 def tabela(df: pd.DataFrame, altura: str | None = None) -> dash_table.DataTable:
     return dash_table.DataTable(
         data=df.to_dict("records"), columns=[{"name": c, "id": c} for c in df.columns],
-        style_header={"backgroundColor": "#edf2f7", "fontWeight": "600", "whiteSpace": "normal"},
-        style_cell={"fontFamily": "Inter, Segoe UI, sans-serif", "fontSize": 13, "padding": "6px",
-                    "textAlign": "center", "whiteSpace": "normal", "height": "auto"},
+        style_header={"backgroundColor": "#f1f5f9", "fontWeight": "600", "whiteSpace": "normal", "color": TINTA,
+                      "border": "none", "borderBottom": "1px solid #cbd5e1"},
+        style_cell={"fontFamily": FONTE, "fontSize": 13, "padding": "10px 12px", "color": "#334155",
+                    "textAlign": "center", "whiteSpace": "normal", "height": "auto", "border": "none",
+                    "borderBottom": "1px solid #eef2f6", "fontVariantNumeric": "tabular-nums"},
+        style_data_conditional=[{"if": {"state": "active"}, "backgroundColor": "#f0f9ff", "border": "none"}],
         style_cell_conditional=[{"if": {"column_id": df.columns[0]}, "textAlign": "left"}],
         style_table={"overflowX": "auto", **({"maxHeight": altura, "overflowY": "auto"} if altura else {})})
 
@@ -112,32 +129,32 @@ def tabela(df: pd.DataFrame, altura: str | None = None) -> dash_table.DataTable:
 # --------------------------------------------------------------------------- layout
 
 filtro_anos = dcc.Checklist(id="anos", options=[{"label": f" {a}", "value": a} for a in sorted(BASE["ano"].unique())],
-                            value=sorted(BASE["ano"].unique()), inline=True, inputStyle={"marginLeft": "12px"})
+                            value=sorted(BASE["ano"].unique()), inline=True)
 filtro_meses = dcc.RangeSlider(id="meses", min=1, max=12, step=1, value=[1, 12], marks={i + 1: m for i, m in enumerate(MESES)})
 
 aba_geral = html.Div([
     html.Div([html.Div([html.Label("Anos"), filtro_anos], className="filtro"),
-              html.Div([html.Label("Meses"), filtro_meses], className="filtro largo")], className="filtros"),
+              html.Div([html.Label("Meses"), filtro_meses], className="filtro largo")], className="filtros barra"),
     html.Div(id="kpis", className="kpis"),
-    html.Div([dcc.Graph(id="g-mensal"), dcc.Graph(id="g-classes")], className="duas"),
+    html.Div([grafico("g-mensal"), grafico("g-classes")], className="duas"),
 ])
 
 aba_eda = html.Div([
     html.Div([html.Div([html.Label("Variável"), dcc.Dropdown(id="var-box", options=[{"label": v, "value": k} for k, v in VARIAVEIS_BOX.items()],
                                                               value="umid_pct", clearable=False)], className="filtro"),
               html.Div([html.Label("Época do ano"), dcc.RadioItems(id="epoca", options=["Todas", "Abril a julho", "Demais meses"],
-                                                                    value="Todas", inline=True, inputStyle={"marginLeft": "12px"})], className="filtro")],
-             className="filtros"),
-    html.Div([dcc.Graph(id="g-box"), dcc.Graph(id="g-ciclo")], className="duas"),
-    dcc.Graph(id="g-corr"),
+                                                                    value="Todas", inline=True)], className="filtro")],
+             className="filtros barra"),
+    html.Div([grafico("g-box"), grafico("g-ciclo")], className="duas"),
+    grafico("g-corr"),
 ])
 
 aba_clust = html.Div([
     html.Div([html.Div([html.Label("Algoritmo"), dcc.Dropdown(id="algoritmo", options=list(ALGORITMOS), value="K-Means", clearable=False)],
-                       className="filtro")], className="filtros"),
-    html.Div([dcc.Graph(id="g-pca"), dcc.Graph(id="g-chuva-grupo")], className="duas"),
-    html.H4("Comparação dos quatro algoritmos"), tabela(TAB_CLUST),
-    html.H4("Perfil dos cinco grupos do K-Means (média ± desvio-padrão)"), tabela(TAB_PERFIS),
+                       className="filtro")], className="filtros barra"),
+    html.Div([grafico("g-pca"), grafico("g-chuva-grupo")], className="duas"),
+    html.Div([html.H4("Comparação dos quatro algoritmos"), tabela(TAB_CLUST)], className="card"),
+    html.Div([html.H4("Perfil dos cinco grupos do K-Means (média ± desvio-padrão)"), tabela(TAB_PERFIS)], className="card"),
 ])
 
 aba_class = html.Div([
@@ -147,15 +164,16 @@ aba_class = html.Div([
         className="filtro"),
               html.Div([html.Label("Modelo"), dcc.Dropdown(id="modelo", options=MODELOS, value="Logistic Regression", clearable=False)], className="filtro"),
               html.Div([html.Label("Partição"), dcc.RadioItems(id="particao", options=[{"label": v, "value": k} for k, v in PARTICAO.items()],
-                                                                value="teste", inline=True, inputStyle={"marginLeft": "12px"})], className="filtro")],
-             className="filtros"),
-    html.Div([dcc.Graph(id="g-modelos"), dcc.Graph(id="g-matriz")], className="duas"),
-    html.Div(id="t-classe"),
-    html.H4("Limiar do alerta de chuva forte (modelo final, Regressão Logística)"),
-    html.P("Mova o limiar e veja a troca entre detectar chuvas fortes e emitir avisos falsos. O valor adotado (0,28) foi escolhido em 2020."),
+                                                                value="teste", inline=True)], className="filtro")],
+             className="filtros barra"),
+    html.Div([grafico("g-modelos"), grafico("g-matriz")], className="duas"),
+    html.Div(id="t-classe", className="card"),
+    html.Div([html.H4("Limiar do alerta de chuva forte"),
+    html.P("Mova o limiar e veja a troca entre detectar chuvas fortes e emitir avisos falsos. O modelo final (Regressão Logística) "
+           "usa 0,28, escolhido com os dados de 2020.", className="nota"),
     dcc.Slider(id="limiar", min=0.02, max=0.9, step=0.01, value=LIM_FORTE, marks={0.1: "0,10", 0.28: "0,28", 0.5: "0,50", 0.7: "0,70", 0.9: "0,90"},
-               tooltip={"placement": "bottom"}),
-    html.Div([html.Div(id="kpis-limiar", className="kpis"), dcc.Graph(id="g-pr")], className="duas"),
+               tooltip={"placement": "bottom"})], className="card"),
+    html.Div([html.Div(id="kpis-limiar", className="kpis grade2"), grafico("g-pr")], className="duas"),
 ])
 
 datas_teste = TESTE["data"].dt.strftime("%Y-%m-%d %H:%M")
@@ -163,29 +181,43 @@ datas_teste = TESTE["data"].dt.strftime("%Y-%m-%d %H:%M")
 _forte = np.flatnonzero(TESTE["classe"].to_numpy() == 3)
 padrao = int(_forte[np.argmin(np.abs(P_TESTE[_forte, 3] - LIM_FORTE))])
 aba_shap = html.Div([
-    html.Div([dcc.Graph(id="g-shap-grupos", figure=None), dcc.Graph(id="g-shap-top")], className="duas"),
-    html.H4("Simulação e contrafactuais"),
-    html.P("Escolha uma hora real de 2021. O painel mostra a previsão do modelo final, o que mais pesou nela e quanto "
+    html.Div([grafico("g-shap-grupos"), grafico("g-shap-top")], className="duas"),
+    html.H3("Simulação e contrafactuais", className="secao"),
+    html.P(className="nota", children="Escolha uma hora real de 2021. O painel mostra a previsão do modelo final, o que mais pesou nela e quanto "
            "cada variável precisaria mudar, mantendo as demais, para a decisão do alerta de chuva forte se inverter."),
     html.Div([html.Div([html.Label("Hora de 2021"), dcc.Dropdown(id="hora", options=[{"label": d, "value": i} for i, d in enumerate(datas_teste)],
-                                                                  value=padrao, clearable=False)], className="filtro largo")], className="filtros"),
-    html.Div([html.Div(id="kpis-hora", className="kpis"), dcc.Graph(id="g-local")], className="duas"),
-    html.Div(id="t-contra"),
-    html.H4("Simulador: altere as condições desta hora"),
+                                                                  value=padrao, clearable=False)], className="filtro largo")], className="filtros barra"),
+    html.Div([html.Div(id="kpis-hora", className="kpis grade1"), grafico("g-local")], className="duas"),
+    html.Div(id="t-contra", className="card"),
+    html.H3("Simulador: altere as condições desta hora", className="secao"),
     html.Div([html.Div([html.Label(rot), dcc.Slider(id=f"s-{k}", min=round(float(FAIXAS.loc[0.01, k]), 1), max=round(float(FAIXAS.loc[0.99, k]), 1),
                                                     step=passo, marks=None, tooltip={"placement": "bottom", "always_visible": True})],
-                       className="slider") for k, (rot, passo) in SIMULAVEIS.items()], className="sliders"),
+                       className="slider") for k, (rot, passo) in SIMULAVEIS.items()], className="sliders card"),
     html.Div(id="kpis-sim", className="kpis"),
 ])
 
-app = Dash(__name__, title="Previsão de chuva em Recife")
+FONTES = "https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600;700&display=swap"
+app = Dash(__name__, title="Previsão de chuva em Recife", external_stylesheets=[FONTES])
+
+
+def aba(rotulo: str, conteudo: html.Div) -> dcc.Tab:
+    return dcc.Tab(label=rotulo, children=html.Div(conteudo, className="conteudo"), className="aba", selected_className="aba--sel")
+
+
 app.layout = html.Div([
-    html.Header([html.H1("Previsão de chuva em Recife"),
-                 html.P("Estação automática A301 do INMET, 2018 a 2021. Alerta com 3 horas de antecedência.")]),
-    dcc.Tabs([dcc.Tab(label="Visão geral", children=aba_geral), dcc.Tab(label="Análise exploratória", children=aba_eda),
-              dcc.Tab(label="Clusterização", children=aba_clust), dcc.Tab(label="Classificação", children=aba_class),
-              dcc.Tab(label="Explicabilidade e simulação", children=aba_shap)]),
-], className="pagina")
+    html.Header(html.Div([
+        html.Div([html.Span("PISI 3 · UFRPE", className="sobretitulo"),
+                  html.H1("Previsão de chuva em Recife"),
+                  html.P("Estação automática A301 do INMET, de 2018 a 2021. O modelo avisa com 3 horas de antecedência "
+                         "quando vem chuva moderada ou forte.")], className="topo-texto"),
+        html.Div([html.Div([html.Strong("33.161"), html.Span("horas analisadas")], className="destaque"),
+                  html.Div([html.Strong("9"), html.Span("modelos comparados")], className="destaque"),
+                  html.Div([html.Strong("82%"), html.Span("das chuvas fortes de 2021 avisadas")], className="destaque")],
+                 className="destaques")], className="topo-wrap"), className="topo"),
+    html.Main(dcc.Tabs([aba("Visão geral", aba_geral), aba("Análise exploratória", aba_eda), aba("Clusterização", aba_clust),
+                        aba("Classificação", aba_class), aba("Explicabilidade e simulação", aba_shap)],
+                       className="abas", parent_className="abas-pai", content_className="abas-conteudo"), className="pagina"),
+])
 
 
 # ------------------------------------------------------------------------- callbacks
@@ -210,7 +242,7 @@ def visao_geral(anos, meses):
     mensal = b.groupby(["ano", "mes"])["precip_mm"].sum().reset_index()
     mensal["Mês"] = mensal["mes"].map(lambda m: MESES[m - 1])
     f1 = px.bar(mensal, x="Mês", y="precip_mm", color=mensal["ano"].astype(str), barmode="group",
-                labels={"precip_mm": "Chuva no mês (mm)", "color": "Ano"}, title="Chuva acumulada por mês",
+                labels={"precip_mm": "Chuva no mês (mm)", "color": "Ano"}, title="Chuva acumulada por mês", color_discrete_map=ANOS_CORES,
                 category_orders={"Mês": MESES})
     cl = b.groupby(["ano", "classe_nome"]).size().reset_index(name="horas")
     cl["%"] = 100 * cl["horas"] / cl.groupby("ano")["horas"].transform("sum")
@@ -276,7 +308,7 @@ def classificacao(metrica, modelo, particao):
         f2 = go.Figure().add_annotation(text="A matriz de confusão é registrada só para validação e teste", showarrow=False)
     else:
         pct = 100 * mat.div(mat.sum(axis=1), axis=0)
-        f2 = px.imshow(pct.values, x=list(mat.columns), y=list(mat.index), color_continuous_scale="Blues", zmin=0, zmax=100,
+        f2 = px.imshow(pct.values, x=list(mat.columns), y=list(mat.index), color_continuous_scale=[[0, "#f0f9ff"], [1, "#0369a1"]], zmin=0, zmax=100,
                        labels={"x": "Prevista", "y": "Real", "color": "% da linha"}, title=f"{modelo}: matriz de confusão ({PARTICAO[particao]})")
         f2.update_traces(text=[[f"{int(n)}<br>{br(p, 0)}%" for n, p in zip(rn, rp)] for rn, rp in zip(mat.values, pct.values)],
                          texttemplate="%{text}")
@@ -342,7 +374,7 @@ def hora_real(i):
     top = s.reindex(s.abs().sort_values(ascending=False).index).head(8)[::-1]
     f = go.Figure(go.Bar(x=top.values, y=[NOMES.get(c, c) for c in top.index], orientation="h",
                          marker_color=[LARANJA if v > 0 else AZUL for v in top.values]))
-    f.update_layout(title="O que mais pesou nesta hora (SHAP)", xaxis_title="Contribuição para o escore de chuva forte")
+    f.update_layout(title="O que mais pesou nesta hora (SHAP)", xaxis_title="Contribuição para o risco")
     linhas = []
     for k, (rot, _) in SIMULAVEIS.items():
         grade = np.linspace(FAIXAS.loc[0.01, k], FAIXAS.loc[0.99, k], 400)
