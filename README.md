@@ -34,6 +34,7 @@ As variáveis usadas e o tratamento de cada uma estão em `ml/features.py` e `ml
 | Classificação | Qual dos 9 modelos prevê melhor a chuva? | `ml/classification/` |
 | Modelo final | Qual modelo vai para o app e com qual regra de alerta? | `ml/classification/modelo_final/` |
 | Explicabilidade (SHAP) | Por que o modelo decide assim? | `ml/classification/shap_modelo_final.py`, `ml/classification/results/shap/` |
+| Dashboard (Dash) | Como explorar os resultados e simular uma previsão? | `dashboard/app.py` |
 
 ### Clusterização e classificação são tarefas diferentes
 
@@ -99,6 +100,18 @@ Chuva forte acontece em menos de 2% das horas e a estação mede um único ponto
 
 *Cada ponto é uma hora de 2021: à direita, a variável aumentou o risco de chuva forte; à esquerda, reduziu. A cor indica se o valor da variável era alto (vermelho) ou baixo (azul).*
 
+## 📊 Dashboard
+
+`python dashboard/app.py` abre em http://127.0.0.1:8050 um painel em Dash com os dados e resultados reais do repositório:
+
+| Aba | O que mostra | Filtros e interação |
+|---|---|---|
+| Visão geral | Indicadores de chuva (horas com chuva, chuva forte, desempenho do alerta), chuva por mês e faixas de chuva por ano | Anos e meses |
+| Análise exploratória | Variáveis antes de chuva forte, ciclo diário da chuva e correlação com a chuva das 3 horas seguintes | Variável e época do ano |
+| Clusterização | Grupos no plano do PCA, chuva em cada grupo, comparação dos 4 algoritmos e perfil do K-Means com média ± desvio | Algoritmo |
+| Classificação | Métricas dos 9 modelos, matriz de confusão, métricas por classe e o efeito do limiar do alerta | Métrica, modelo, partição e limiar |
+| Explicabilidade e simulação | SHAP global e de uma hora real de 2021, contrafactuais (quanto cada variável precisaria mudar para inverter o alerta) e simulador | Hora de 2021 e controles das variáveis |
+
 ## 🗂️ Estrutura
 
 ```text
@@ -112,6 +125,7 @@ ml/                       pipeline em Python: leitura, features e experimentos d
 Notebooks/                análises exploratórias e notebooks de clusterização
 reports/                  relatórios e figuras de cada experimento (prontos para o artigo)
 docs/                     resultados e decisões do projeto (página, PDF e tabelas/figuras do artigo)
+dashboard/                dashboard em Dash com os resultados reais (app.py)
 ```
 
 `Notebooks/antigo/` e `ml/antigo/` guardam as primeiras versões das análises, mantidas como registro.
@@ -139,6 +153,7 @@ python ml/classification/modelo_final.py          # modelo final congelado
 python ml/classification/shap_modelo_final.py     # explicabilidade (SHAP)
 python ml/classification/relatorio_resultados.py  # documento de resultados (docs/)
 python ml/artigo_figuras_tabelas.py               # tabelas e figuras do artigo (docs/artigo/)
+python dashboard/app.py                           # dashboard em http://127.0.0.1:8050
 python ml/classification/prever.py dados/df_recife_datetime.csv   # previsão para a última hora da base
 ```
 

@@ -12,3 +12,5 @@ imbalanced-learn==0.14.2
 ipykernel==7.4.0
 reportlab==5.1.2
 shap==0.54.1
+dash==4.5.2
+plotly==7.2.0

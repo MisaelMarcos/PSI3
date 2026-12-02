@@ -1,0 +1,18 @@
+body { margin: 0; background: #f7fafc; color: #1a202c; font-family: Inter, "Segoe UI", sans-serif; }
+.pagina { max-width: 1280px; margin: 0 auto; padding: 16px; }
+header h1 { margin: 8px 0 4px; font-size: 26px; }
+header p { margin: 0 0 16px; color: #4a5568; }
+.filtros { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px 0; }
+.filtro { min-width: 220px; flex: 1; }
+.filtro.largo { flex: 2; }
+.filtro label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+.kpis { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; align-content: flex-start; }
+.kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; min-width: 170px; flex: 1; }
+.kpi-t { font-size: 13px; color: #4a5568; }
+.kpi-v { font-size: 24px; font-weight: 700; margin: 4px 0; }
+.kpi-n { font-size: 12px; color: #718096; }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px; margin: 12px 0 28px; }
+.slider label { font-size: 13px; font-weight: 600; }
+h4 { margin: 20px 0 8px; }
+@media (max-width: 900px) { .duas { grid-template-columns: 1fr; } }
