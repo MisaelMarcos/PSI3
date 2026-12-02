@@ -187,7 +187,7 @@ npm install
 npm run web                       # abre em http://localhost:8081
 ```
 
-Crie uma conta na tela de cadastro e escolha um bairro. A tela inicial mostra a previsão das próximas 3 horas e o risco de alagamento do bairro, e a aba Alertas tem um simulador de chuva forte. Para abrir no celular, use `npx expo start --host lan` e escaneie o QR Code com o Expo Go (detalhes no README do DSI).
+Crie uma conta na tela de cadastro e escolha um bairro. A tela inicial mostra a previsão das próximas 3 horas e o risco de alagamento do bairro, e a aba Alertas liga os avisos de chuva forte e de alagamento, define em quais horários eles podem tocar (Madrugada, Manhã, Tarde, Noite ou um intervalo próprio) e tem um simulador de chuva forte. Para abrir no celular, use `npx expo start --host lan` e escaneie o QR Code com o Expo Go (detalhes no README do DSI).
 
 ## 👥 Equipe
 
