@@ -306,9 +306,9 @@ def tabela_teste_por_classe(comp: pd.DataFrame) -> pd.DataFrame:
         sup = np.array([t[f"suporte_{k}"] for k in chaves])
         for met, rot in (("precision", "Precisão"), ("recall", "Recall"), ("f1", "F1")):
             vals = np.array([t[f"{met}_{k}"] for k in chaves])
-            linhas.append({"Modelo": r["modelo"], "Métrica": rot, **{c: br(v, 3) for c, v in zip(CLASSES, vals)},
+            linhas.append({"Modelo": r["modelo"] if met == "precision" else "", "Métrica": rot, **{c: br(v, 3) for c, v in zip(CLASSES, vals)},
                            "Média": br(vals.mean(), 3), "Média ponderada": br((vals * sup).sum() / sup.sum(), 3)})
-        linhas.append({"Modelo": r["modelo"], "Métrica": "Acurácia", **{c: "" for c in CLASSES},
+        linhas.append({"Modelo": "", "Métrica": "Acurácia", **{c: "" for c in CLASSES},
                        "Média": br(t["accuracy"], 3), "Média ponderada": ""})
     sup = _metricas(comp["modelo"].iloc[0]).loc["teste"]
     linhas.append({"Modelo": "Suporte (horas)", "Métrica": "", **{c: br(sup[f"suporte_{k}"], 0) for c, k in zip(CLASSES, chaves)},
