@@ -42,12 +42,15 @@ FONTE = "Fira Sans, Segoe UI, sans-serif"
 ANOS_CORES = {"2018": "#bae6fd", "2019": "#38bdf8", "2020": "#0284c7", "2021": "#0c4a6e"}
 px.defaults.color_discrete_sequence = CORES_GRUPOS
 PARTICAO = {"treino": "Treino (2018–2019)", "validacao": "Validação (2020)", "teste": "Teste (2021)"}
-VARIAVEIS_BOX = {"umid_pct": "Umidade relativa (%)", "orvalho_depressao": "Temperatura − ponto de orvalho (°C)",
+# orvalho_depressao é a diferença entre a temperatura e o ponto de orvalho (não é uma temperatura):
+# em Recife fica entre ~1 e 11 °C, e quanto menor, mais perto o ar está de saturar.
+DEPRESSAO = "Diferença temperatura − ponto de orvalho (°C)"
+VARIAVEIS_BOX = {"umid_pct": "Umidade relativa (%)", "orvalho_depressao": DEPRESSAO,
                  "pressao_delta_3h": "Variação da pressão em 3 h (mB)", "chuva_3h": "Chuva nas últimas 3 h (mm)",
                  "temp_c": "Temperatura do ar (°C)", "pressao_mb": "Pressão atmosférica (mB)"}
 # Variáveis que o usuário pode mexer no simulador (contrafactual): nome amigável e passo do controle.
 SIMULAVEIS = {"chuva_3h": ("Chuva nas últimas 3 h (mm)", 0.2), "umid_pct": ("Umidade relativa (%)", 1),
-              "orvalho_depressao": ("Temperatura − ponto de orvalho (°C)", 0.1),
+              "orvalho_depressao": (DEPRESSAO + ", menor = ar mais saturado", 0.1),
               "temp_delta_3h": ("Variação da temperatura em 3 h (°C)", 0.1),
               "pressao_delta_1h": ("Variação da pressão em 1 h (mB)", 0.1)}
 
@@ -62,7 +65,7 @@ print("Carregando dados e resultados…")
 BASE = base_eda()
 BASE["classe_nome"] = BASE["classe"].map(dict(enumerate(CLASSES)))
 BASE["epoca"] = np.where(BASE["mes"].between(4, 7), "Abril a julho", "Demais meses")
-NOMES = nomes_features()
+NOMES = nomes_features() | {"temp_orvalho_c": "Ponto de orvalho (°C)", "orvalho_depressao": DEPRESSAO}
 
 CLUST = pd.read_csv(REP / "comparacao_clustering" / "registros_clusterizados.csv")
 PCA = pd.read_csv(RAIZ / "dados" / "df_recife_pca.csv")
@@ -177,9 +180,10 @@ aba_class = html.Div([
 ])
 
 datas_teste = TESTE["data"].dt.strftime("%Y-%m-%d %H:%M")
-# exemplo inicial: hora de 2021 seguida de chuva forte com risco mais perto do limiar (decisão apertada)
+# exemplo inicial: hora de 2021 seguida de chuva forte, com risco 15 pontos acima do limiar. Colado no limiar,
+# qualquer mudança mínima inverte a decisão e os contrafactuais ficam iguais ao valor atual.
 _forte = np.flatnonzero(TESTE["classe"].to_numpy() == 3)
-padrao = int(_forte[np.argmin(np.abs(P_TESTE[_forte, 3] - LIM_FORTE))])
+padrao = int(_forte[np.argmin(np.abs(P_TESTE[_forte, 3] - (LIM_FORTE + 0.15)))])
 aba_shap = html.Div([
     html.Div([grafico("g-shap-grupos"), grafico("g-shap-top")], className="duas"),
     html.H3("Simulação e contrafactuais", className="secao"),
@@ -385,9 +389,9 @@ def hora_real(i):
         atual = float(x[k].iloc[0])
         if vira.any():
             alvo = grade[vira][np.argmin(np.abs(grade[vira] - atual))]
-            txt = f"{br(alvo, 1)} (hoje {br(atual, 1)})"
+            txt = f"{br(alvo, 2)} (hoje {br(atual, 2)})"  # 2 casas: em horas no limite a mudança é pequena
         else:
-            txt = f"não muda a decisão na faixa observada (hoje {br(atual, 1)})"
+            txt = f"não muda a decisão na faixa observada (hoje {br(atual, 2)})"
         linhas.append({"Variável": rot, "Valor que inverte a decisão": txt})
     contra = [html.H4("Contrafactuais: " + ("o que faria o alerta deixar de tocar" if alerta else "o que faria o alerta tocar")),
               tabela(pd.DataFrame(linhas))]
