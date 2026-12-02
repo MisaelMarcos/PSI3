@@ -1,0 +1,5 @@
+Algoritmo,Parâmetros,Grupos,Horas sem grupo (ruído),Silhouette,Davies–Bouldin,Chuva nos 2 grupos mais chuvosos,ARI com o K-Means
+K-Means,"K=5, n_init=10",5,"0,0%","0,217","1,45",90%,"1,00"
+DBSCAN,"eps=0,66, min_samples=24",4,"10,1%","0,022","2,13",69%,"0,19"
+HDBSCAN,"min_cluster_size=25, min_samples=5, eom",6,"5,5%","0,008","3,78",67%,"0,20"
+Mean Shift,"bandwidth=1,857",6,"0,0%","0,214","1,39",88%,"0,63"

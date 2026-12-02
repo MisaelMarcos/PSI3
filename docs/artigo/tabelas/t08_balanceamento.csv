@@ -1,0 +1,21 @@
+Modelo,Estratégia,F1 macro,Recall Moderada,Recall Forte,Precisão Forte,Diferença F1 treino − validação
+Random Forest,sem balanceamento,"0,331","0,047","0,010","0,200","0,175"
+Random Forest,pesos de classe,"0,395","0,362","0,308","0,118","0,275"
+Random Forest,SMOTE (só no treino),"0,401","0,273","0,163","0,126","0,417"
+Random Forest,SMOTENC (só no treino),"0,402","0,278","0,173","0,137","0,412"
+Extra Trees,sem balanceamento,"0,297","0,005","0,000","0,000","0,127"
+Extra Trees,pesos de classe,"0,400","0,372","0,394","0,108","0,225"
+Extra Trees,SMOTE (só no treino),"0,406","0,337","0,250","0,127","0,384"
+Extra Trees,SMOTENC (só no treino),"0,408","0,347","0,250","0,125","0,366"
+XGBoost,sem balanceamento,"0,363","0,101","0,067","0,333",—
+XGBoost,pesos de classe,"0,402","0,303","0,154","0,178",—
+XGBoost,SMOTE (só no treino),"0,368","0,155","0,135","0,194",—
+XGBoost,SMOTENC (só no treino),"0,361","0,172","0,106","0,162",—
+CatBoost,sem balanceamento,"0,366","0,091","0,058","0,545",—
+CatBoost,pesos de classe,"0,394","0,372","0,260","0,117",—
+CatBoost,SMOTE (só no treino),"0,402","0,236","0,202","0,144",—
+CatBoost,SMOTENC (só no treino),"0,392","0,232","0,183","0,135",—
+LightGBM,sem balanceamento,"0,362","0,111","0,048","0,294",—
+LightGBM,pesos de classe,"0,408","0,313","0,144","0,179",—
+LightGBM,SMOTE (só no treino),"0,377","0,177","0,125","0,188",—
+LightGBM,SMOTENC (só no treino),"0,360","0,165","0,096","0,167",—

@@ -1,0 +1,6 @@
+Grupo,Horas,Temperatura (°C),Ponto de orvalho (°C),Umidade (%),Pressão (mB),Horas com chuva,Parte de toda a chuva
+0 — Fresco e muito úmido,"21,6%","22,7 ± 1,4","20,8 ± 1,2",89 ± 7,"1.015,0 ± 1,6","26,2%",37%
+1 — Morno e abafado,"22,8%","25,1 ± 1,7","22,9 ± 1,1",88 ± 6,"1.011,9 ± 1,5","23,5%",53%
+2 — Morno e umidade intermediária,"18,7%","25,4 ± 1,4","21,4 ± 0,9",79 ± 7,"1.011,9 ± 1,4","7,0%",7%
+3 — Quente e menos úmido,"16,7%","27,3 ± 1,5","20,5 ± 1,3",67 ± 7,"1.014,4 ± 1,7","4,7%",2%
+4 — Muito quente e mais seco,"20,3%","29,8 ± 1,4","21,7 ± 1,3",62 ± 7,"1.011,1 ± 1,5","2,3%",1%

@@ -1,0 +1,9 @@
+Modelo,Limiar (validação),PR-AUC teste,Recall teste,Precisão teste,Avisos falsos por semana,Chuvas fortes perdidas
+Persistência (regra simples),—,—,30%,"30,0%","0,5",99 de 141
+Extra Trees,"0,16","0,226",84%,"7,0%","6,2",23 de 141
+Logistic Regression,"0,28","0,251",82%,"6,5%","7,2",26 de 141
+Decision Tree,"0,21","0,131",74%,"5,6%","7,7",36 de 141
+Random Forest,"0,13","0,222",82%,"5,9%","9,2",25 de 141
+CatBoost,"0,08","0,080",75%,"6,4%","9,5",35 de 141
+XGBoost,"0,02","0,105",80%,"6,0%","11,6",28 de 141
+LightGBM,"0,01","0,115",75%,"6,4%","12,3",35 de 141

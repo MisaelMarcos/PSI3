@@ -89,7 +89,7 @@ ml/                       pipeline em Python: leitura, features e experimentos d
 └── outputs/              auditoria das features
 Notebooks/                análises exploratórias e notebooks de clusterização
 reports/                  relatórios e figuras de cada experimento (prontos para o artigo)
-docs/                     resultados e decisões do projeto (página e PDF)
+docs/                     resultados e decisões do projeto (página, PDF e tabelas/figuras do artigo)
 ```
 
 `Notebooks/antigo/` e `ml/antigo/` guardam as primeiras versões das análises, mantidas como registro.
@@ -116,6 +116,7 @@ python ml/classification/comparison.py            # tabela comparativa dos 9 mod
 python ml/classification/modelo_final.py          # modelo final congelado
 python ml/classification/shap_modelo_final.py     # explicabilidade (SHAP)
 python ml/classification/relatorio_resultados.py  # documento de resultados (docs/)
+python ml/artigo_figuras_tabelas.py               # tabelas e figuras do artigo (docs/artigo/)
 python ml/classification/prever.py dados/df_recife_datetime.csv   # previsão para a última hora da base
 ```
 

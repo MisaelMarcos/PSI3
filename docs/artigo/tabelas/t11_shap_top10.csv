@@ -1,0 +1,11 @@
+Posição,Variável,Grupo,|SHAP| médio (Forte),Efeito
+1º,Temperatura do ponto de orvalho,Umidade e saturação,"0,437",valores altos aumentam o risco
+2º,Umidade relativa do ar,Umidade e saturação,"0,355",valores altos aumentam o risco
+3º,"Temperatura − ponto de orvalho (quanto menor, mais saturado)",Umidade e saturação,"0,231",valores altos reduzem o risco
+4º,Variação da temperatura em 3 h,Temperatura,"0,206",valores altos aumentam o risco
+5º,Variação da temperatura em 1 h,Temperatura,"0,177",valores altos reduzem o risco
+6º,Cosseno da hora local (ciclo diário),Hora do dia e época do ano,"0,159",valores altos aumentam o risco
+7º,1 se o mês é de abril a julho (quadra chuvosa de Recife),Hora do dia e época do ano,"0,159",valores altos aumentam o risco
+8º,Variação da pressão em 1 h,Pressão,"0,134",valores altos aumentam o risco
+9º,Chuva acumulada nas últimas 3 h,Chuva recente,"0,125",valores altos aumentam o risco
+10º,Variação da umidade em 3 h,Umidade e saturação,"0,120",valores altos reduzem o risco
