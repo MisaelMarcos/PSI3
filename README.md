@@ -35,6 +35,28 @@ As variáveis usadas e o tratamento de cada uma estão em `ml/features.py` e `ml
 | Modelo final | Qual modelo vai para o app e com qual regra de alerta? | `ml/classification/modelo_final/` |
 | Explicabilidade (SHAP) | Por que o modelo decide assim? | `ml/classification/shap_modelo_final.py`, `ml/classification/results/shap/` |
 
+### Clusterização e classificação são tarefas diferentes
+
+| | Clusterização (não supervisionada) | Classificação (supervisionada) |
+|---|---|---|
+| Algoritmos | K-Means, DBSCAN, HDBSCAN, Mean Shift | Logistic Regression, KNN, SVM, Decision Tree, Random Forest, Extra Trees, XGBoost, LightGBM, CatBoost |
+| Usa rótulo? | Não. Agrupa horas parecidas pelo estado do tempo; a chuva fica de fora e só serve para conferir os grupos depois | Sim. Aprende com exemplos em que já se sabe quanto choveu nas 3 horas seguintes |
+| Responde | Quais "tipos de clima" se repetem em Recife? | Quanto vai chover nas próximas 3 horas? |
+
+O K-Means **não** classifica: ele só descreve regimes do tempo. Os rótulos dos grupos não entram como variável dos classificadores.
+
+### Validação out-of-time
+
+Os dados foram separados **por ano**, nunca de forma aleatória. Horas vizinhas são quase iguais; misturá-las entre treino e teste daria resultados falsamente bons.
+
+| Partição | Anos | Horas | Para que serve |
+|---|---|---:|---|
+| Treino | 2018 e 2019 | 16.974 | Ajustar os modelos (padronização e balanceamento também só aqui) |
+| Validação | 2020 | 8.751 | Escolher hiperparâmetros, limiar dos alertas e o modelo final |
+| Teste | 2021 | 7.436 | Avaliação final, usada uma única vez, depois de todas as escolhas |
+
+No código: a divisão está em `PARTICOES` (`ml/experimento_target.py`) e é aplicada por `carregar_dados()` (`ml/classification/preprocessing.py`), que confere com `assert` que treino < validação < teste no tempo, sem sobreposição, e que nenhuma janela do alvo cruza a virada do ano. A escolha de hiperparâmetros (`ml/classification/evaluation.py`) treina em 2018–2019 e compara os candidatos só em 2020; o limiar (`limiar_forte.py`) também é escolhido em 2020.
+
 ## 📈 Principais resultados
 
 **Tipos de clima (clusterização, sem usar a chuva).** O K-Means encontrou 5 regimes, de "fresco e muito úmido" a "muito quente e mais seco". Os dois regimes mais úmidos concentram 90% de toda a chuva da série, e o mais quente e seco só 1%, mesmo sem a chuva ter entrado no agrupamento.
@@ -52,7 +74,7 @@ Na comparação dos 4 na mesma base (`reports/comparacao_clustering/`), o K-Mean
 
 *Cada círculo é um tipo de clima encontrado por uma técnica: quanto mais à esquerda, mais fresco; quanto mais alto, mais horas com chuva; o tamanho indica quantas horas o grupo tem.*
 
-**Previsão (classificação).** O alvo é a chuva acumulada nas próximas 3 horas, em 4 classes: sem chuva, fraca, moderada e forte (≥ 10 mm). Treinamos em 2018–2019, ajustamos em 2020 e testamos em 2021, um ano que o modelo nunca viu. Dos 9 modelos testados, os de boosting têm o maior F1 macro, mas com a regra padrão ("a classe mais provável ganha") detectam só 9–14% das chuvas fortes. Pesos de classe ajudaram pouco e o SMOTE (aplicado só no treino) aumentou o overfitting. A solução foi um limiar de decisão escolhido na validação.
+**Previsão (classificação).** O alvo é a chuva acumulada nas próximas 3 horas, em 4 classes: sem chuva, fraca, moderada e forte (≥ 10 mm). Treinamos em 2018–2019, ajustamos em 2020 e testamos em 2021, um ano que o modelo nunca viu. Dos 9 modelos testados, os de boosting têm o maior F1 macro, mas com a regra padrão ("a classe mais provável ganha") detectam só 9–14% das chuvas fortes. Pesos de classe deram o maior recall de chuva forte; SMOTE e SMOTENC (aplicados só no treino) aumentaram o overfitting. A solução foi um limiar de decisão escolhido na validação.
 
 ![Comparação dos 9 modelos](ml/classification/results/figures/comparativo_modelos.png)
 
