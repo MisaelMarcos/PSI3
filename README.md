@@ -163,6 +163,32 @@ python dashboard/app.py                           # dashboard em http://127.0.0.
 python ml/classification/prever.py dados/df_recife_datetime.csv   # previsão para a última hora da base
 ```
 
+## 📱 Como abrir o app
+
+O aplicativo (React Native com Expo) fica no repositório [MisaelMarcos/DSI](https://github.com/MisaelMarcos/DSI) e usa o modelo final deste projeto. Dá para abrir tudo pelo terminal, no navegador, sem celular. Pré-requisitos: Python 3 e Node.js 18+.
+
+Terminal 1, a API com o modelo de chuva (o modelo congelado já vem no repositório, não precisa treinar):
+
+```bash
+git clone https://github.com/MisaelMarcos/DSI
+cd DSI/src/backend/ml
+python -m venv .venv
+.venv\Scripts\activate            # Windows  (Linux/macOS: source .venv/bin/activate)
+pip install -r requirements.txt
+python collect_inmet.py           # baixa a leitura mais recente da estação A301
+python -m uvicorn api:app --port 8000
+```
+
+Terminal 2, o app:
+
+```bash
+cd DSI
+npm install
+npm run web                       # abre em http://localhost:8081
+```
+
+Crie uma conta na tela de cadastro e escolha um bairro. A tela inicial mostra a previsão das próximas 3 horas e o risco de alagamento do bairro, e a aba Alertas tem um simulador de chuva forte. Para abrir no celular, use `npx expo start --host lan` e escaneie o QR Code com o Expo Go (detalhes no README do DSI).
+
 ## 👥 Equipe
 
 | Integrante | GitHub |
